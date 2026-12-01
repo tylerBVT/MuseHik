@@ -5,6 +5,7 @@ import { NavService } from '../core/nav.service';
 import { hasServer } from '../core/platform';
 import { CloudService, cloudOnline } from '../features/cloud/cloud.service';
 import { PlaylistService, PlaylistSummary } from '../features/musicPlayer/playlist.service';
+import { LyricsService } from '../features/lyrics/lyrics.service';
 
 /** The main page: big icon tiles leading to every other page, including each playlist. */
 @Component({
@@ -24,12 +25,21 @@ export class Home {
   /** Set up but switched to Offline on this laptop: the cloud tiles say so. */
   protected readonly cloudOff = signal(false);
 
+  /** How many texts the lyrics archive holds (the "Lyrics" tile). */
+  protected readonly texts = signal<number | null>(null);
+
   /** False on the phone: the tiles that need the laptop's tools (downloader, separator) are hidden. */
   protected readonly hasServer = hasServer;
 
   constructor() {
     // Picks up playlists shared from the other laptop (the server skips it if it synced in the last 30 s).
     void this.playlistService.sync();
+    if (hasServer) {
+      inject(LyricsService)
+        .vault()
+        .then((v) => this.texts.set(v.found))
+        .catch(() => {});
+    }
     inject(CloudService)
       .getSettings()
       .then((s) => {

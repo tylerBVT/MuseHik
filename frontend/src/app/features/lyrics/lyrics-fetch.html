@@ -1,0 +1,102 @@
+<ol class="pipeline" aria-label="What happens">
+  <li><strong>Metadata</strong> title, artist, album, length (from the library, else the file's tags)</li>
+  <li><strong>Clean</strong> “(Clip officiel)”, “feat.”, track numbers… removed</li>
+  <li><strong>LRCLIB</strong> exact match, else search with a safety score</li>
+  <li><strong>Archive</strong> one JSON per song + the search index</li>
+</ol>
+
+<app-lyrics-progress />
+
+<section class="picker">
+  <div class="tools">
+    <label class="field source">
+      <span class="label">Songs from</span>
+      <select (change)="chooseSource($event)">
+        <option value="all" [selected]="source() === 'all'">All tracks</option>
+        @for (p of playlists(); track p.id) {
+          <option [value]="p.id" [selected]="source() === p.id">Playlist: {{ p.name }} ({{ p.count }})</option>
+        }
+      </select>
+    </label>
+    <input
+      type="search"
+      class="search"
+      placeholder="Filter by title, artist, album"
+      aria-label="Filter the songs"
+      autocomplete="off"
+      [value]="query()"
+      (input)="onQuery($event)"
+    />
+    <label class="check">
+      <input type="checkbox" [checked]="onlyMissing()" (change)="onlyMissing.set($any($event.target).checked)" />
+      Only songs without lyrics
+    </label>
+  </div>
+
+  <div class="list" [attr.aria-busy]="loadingSource()">
+    <div class="row head">
+      <label class="tick">
+        <input
+          type="checkbox"
+          [checked]="allPicked()"
+          [indeterminate]="somePicked()"
+          [disabled]="!pickable().length"
+          (change)="toggleAll()"
+          aria-label="Select all songs shown"
+        />
+      </label>
+      <span>
+        @if (loadingSource()) {
+          Loading the playlist...
+        } @else {
+          {{ visible().length }} {{ visible().length === 1 ? 'song' : 'songs' }}
+          @if (selected().size) {
+            · <strong>{{ selected().size }} selected</strong>
+            <button type="button" class="link" (click)="clearSelection()">Clear</button>
+          }
+        }
+      </span>
+    </div>
+    @if (!loadingSource() && !visible().length) {
+      <p class="notice">
+        {{ onlyMissing() && rows().length ? 'Every song here already has its lyrics.' : 'No song here.' }}
+      </p>
+    }
+    <ul>
+      @for (r of visible(); track r.key) {
+        <li>
+          <label class="row" [class.disabled]="r.trackId === null">
+            <span class="tick">
+              <input
+                type="checkbox"
+                [checked]="r.trackId !== null && selected().has(r.trackId)"
+                [disabled]="r.trackId === null"
+                (change)="toggle(r)"
+              />
+            </span>
+            <span class="meta">
+              <span class="title">{{ r.title }}</span>
+              <span class="artist">{{ r.artist || 'Unknown artist' }}{{ r.album ? ' · ' + r.album : '' }}</span>
+            </span>
+            @if (stateLabel(r); as label) {
+              <span class="badge" [class]="stateClass(r)">{{ label }}</span>
+            }
+          </label>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="buttons">
+    <button type="button" class="action" [disabled]="!selected().size" (click)="start()">
+      Get lyrics{{ selected().size ? ' for ' + selected().size + (selected().size === 1 ? ' song' : ' songs') : '' }}
+    </button>
+    <label class="check" title="Ask LRCLIB again even for songs whose lyrics are already saved (texts added by hand are kept)">
+      <input type="checkbox" [checked]="force()" (change)="force.set($any($event.target).checked)" />
+      Re-fetch songs already saved
+    </label>
+  </div>
+  @if (lyrics.error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+</section>

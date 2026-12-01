@@ -13,9 +13,12 @@ function textFrame(id, text) {
 
 const syncsafe = n => Buffer.from([(n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f]);
 
-/** An MP3 of about `seconds`, tagged with `title` and `artist`. */
-export function makeMp3({ title = 'Test Title', artist = 'Test Artist', seconds = 3 } = {}) {
-  const frames = Buffer.concat([textFrame('TIT2', title), textFrame('TPE1', artist)]);
+/** An MP3 of about `seconds`, tagged with `title` and `artist` (and `album`, `year` when given). */
+export function makeMp3({ title = 'Test Title', artist = 'Test Artist', seconds = 3, album, year } = {}) {
+  const frames = Buffer.concat([
+    textFrame('TIT2', title), textFrame('TPE1', artist),
+    ...(album ? [textFrame('TALB', album)] : []), ...(year ? [textFrame('TYER', String(year))] : []),
+  ]);
   const id3 = Buffer.concat([Buffer.from('ID3'), Buffer.from([3, 0, 0]), syncsafe(frames.length), frames]);
   const count = Math.round(seconds / SECONDS_PER_FRAME);
   const audio = Buffer.alloc(count * FRAME_BYTES);

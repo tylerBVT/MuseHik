@@ -87,6 +87,43 @@
     }
   </section>
 
+  <section class="group" aria-labelledby="lyrics-archive">
+    <h2 id="lyrics-archive">Lyrics archive</h2>
+    <p class="hint intro">
+      Texts from "Add lyrics" (fetched from LRCLIB, typed or imported) are kept in this folder: one JSON
+      file per song in <code>raw/songs</code>, plus a search index (<code>index.db</code>). It stays
+      outside the MuseHik project and never goes into git.
+    </p>
+    @if (vault(); as v) {
+      <div class="row">
+        <div>
+          <div class="label path">{{ v.dir }}</div>
+          <div class="hint">
+            {{ v.found }} {{ v.found === 1 ? 'song' : 'songs' }} with lyrics ({{ v.synced }} synced)
+            · {{ v.instrumental }} instrumental · {{ v.notFound }} not found on LRCLIB
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="action secondary" [disabled]="vaultBusy()" (click)="changeVault()">
+            Change...
+          </button>
+          <button
+            type="button"
+            class="action secondary"
+            [disabled]="vaultBusy()"
+            (click)="reindexVault()"
+            title="Read every JSON file again and rebuild index.db"
+          >
+            {{ vaultBusy() ? 'Working...' : 'Rebuild index' }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (vaultResult(); as r) {
+      <p [class.error]="!r.ok" [class.ok]="r.ok" role="status">{{ r.text }}</p>
+    }
+  </section>
+
   @if (app.info()?.installed) {
     <section class="group" aria-labelledby="about">
       <h2 id="about">About MuseHik</h2>

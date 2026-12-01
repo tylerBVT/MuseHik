@@ -3,6 +3,7 @@
 //   musicPlayer:     library list, audio stream, cover art, playlists
 //   instrumentalSeparator: library song -> instrumental MP3 (Python + GPU job, one at a time)
 //   cloud:           upload songs to / play songs from the LWS hosting, through the music API (music-api/)
+//   lyrics:          library songs -> LRCLIB -> the lyrics archive (~/textvault, outside the project)
 // Anything outside /api is the built Angular app (core/static.mjs).
 import http from 'node:http';
 import { existsSync } from 'node:fs';
@@ -20,6 +21,8 @@ import * as musicPlayer from './modules/musicPlayer/routes.mjs';
 import * as instrumentalSeparator from './modules/instrumentalSeparator/routes.mjs';
 import * as cloud from './modules/cloud/routes.mjs';
 import * as app from './modules/app/routes.mjs';
+import * as lyrics from './modules/lyrics/routes.mjs';
+import { cancelAll as cancelLyrics } from './modules/lyrics/jobs.mjs';
 import { startPlaylistSync } from './modules/cloud/playlistSync.mjs';
 
 const port = Number(process.env.PORT || 3000);
@@ -27,7 +30,7 @@ const port = Number(process.env.PORT || 3000);
 const allowedOrigins = new Set([
   'http://localhost:4200', 'http://127.0.0.1:4200', `http://localhost:${port}`, `http://127.0.0.1:${port}`,
 ]);
-const modules = [app, musicDownloader, musicPlayer, instrumentalSeparator, cloud];
+const modules = [app, musicDownloader, musicPlayer, instrumentalSeparator, cloud, lyrics];
 
 export const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
@@ -82,6 +85,7 @@ export async function stop() {
   const save = activeSave();
   if (save) cancelSave(save.id);
   cancelSeparations();
+  cancelLyrics();
   server.closeAllConnections?.();
   await new Promise(resolve => server.close(() => resolve()));
   await new Promise(resolve => setTimeout(resolve, 500)); // let the killed processes go

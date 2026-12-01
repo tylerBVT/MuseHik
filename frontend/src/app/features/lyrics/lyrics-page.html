@@ -1,0 +1,167 @@
+<app-page-header title="Lyrics" />
+
+<div class="layout" [class.reading]="open()">
+  <section class="browse" aria-label="Texts">
+    <div class="tools">
+      <input
+        type="search"
+        class="search"
+        [placeholder]="mode() === 'titles' ? 'Filter by title, author, album, genre' : 'Words in the lyrics'"
+        aria-label="Search the texts"
+        autocomplete="off"
+        [value]="query()"
+        (input)="onQuery($event)"
+      />
+      <div class="choices" role="radiogroup" aria-label="Search in">
+        <button
+          type="button"
+          class="choice"
+          role="radio"
+          [class.on]="mode() === 'titles'"
+          [attr.aria-checked]="mode() === 'titles'"
+          (click)="setMode('titles')"
+        >
+          Titles
+        </button>
+        <button
+          type="button"
+          class="choice"
+          role="radio"
+          [class.on]="mode() === 'words'"
+          [attr.aria-checked]="mode() === 'words'"
+          (click)="setMode('words')"
+        >
+          In the lyrics
+        </button>
+      </div>
+      <button type="button" class="action" (click)="nav.go({ page: 'lyrics-add' })">Add lyrics</button>
+    </div>
+
+    @if (error()) {
+      <p class="notice error">{{ error() }}</p>
+    } @else if (loading()) {
+      <p class="notice">Loading the texts...</p>
+    } @else if (!texts().length) {
+      <p class="notice">
+        No texts yet. Use “Add lyrics” to fetch them from LRCLIB for your songs, or to type or import one.
+      </p>
+    } @else if (mode() === 'titles') {
+      <p class="count">
+        {{ shown() === texts().length ? texts().length : shown() + ' of ' + texts().length }}
+        {{ texts().length === 1 ? 'text' : 'texts' }}
+      </p>
+      @if (!shown()) {
+        <p class="notice">No title matches “{{ query() }}”.</p>
+      }
+      <div class="list">
+        @for (group of groups(); track group.letter) {
+          <h3 class="letter">{{ group.letter }}</h3>
+          <ul>
+            @for (t of group.texts; track t.id) {
+              <li>
+                <button type="button" class="item" [class.on]="open()?.id === t.id" (click)="select(t.id)">
+                  <span class="title">{{ t.title }}</span>
+                  <span class="by">
+                    {{ t.artist }}
+                    @if (t.source === 'manual') {
+                      <span class="badge">added by hand</span>
+                    } @else if (t.has_synced) {
+                      <span class="badge">synced</span>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    } @else {
+      @if (!query().trim()) {
+        <p class="notice">Type words to find them in every text (accents ignored, “quoted phrases” work).</p>
+      } @else if (!hits().length) {
+        <p class="notice">No text contains “{{ query() }}”.</p>
+      }
+      <ul class="list hits">
+        @for (hit of hits(); track hit.id) {
+          <li>
+            <button type="button" class="item" [class.on]="open()?.id === hit.id" (click)="select(hit.id)">
+              <span class="title">{{ hit.title }}</span>
+              <span class="by">{{ hit.artist }}</span>
+              <span class="excerpt">
+                @for (p of parts(hit.excerpt); track $index) {
+                  @if (p.hit) {
+                    <mark>{{ p.text }}</mark>
+                  } @else {
+                    {{ p.text }}
+                  }
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="reader" aria-live="polite" aria-label="Text">
+    @if (openError()) {
+      <p class="notice error">{{ openError() }}</p>
+    }
+    @if (open(); as t) {
+      <button type="button" class="back" (click)="close()">← All texts</button>
+      <h2>{{ t.title }}</h2>
+      <p class="who">
+        {{ t.artist }}
+        @if (t.featuring.length) {
+          <span class="feat">feat. {{ t.featuring.join(', ') }}</span>
+        }
+      </p>
+      <p class="meta">
+        @if (t.album) {
+          <span>{{ t.album }}</span>
+        }
+        @if (t.year) {
+          <span>{{ t.year }}</span>
+        }
+        @if (t.genre) {
+          <span>{{ t.genre }}</span>
+        }
+        @if (t.language) {
+          <span>{{ languageName(t.language) }}</span>
+        }
+        <span>{{ t.source === 'manual' ? 'Added by hand' : 'From LRCLIB' }}</span>
+      </p>
+      @if (t.lyrics_synced) {
+        <div class="choices small" role="radiogroup" aria-label="Show">
+          <button
+            type="button"
+            class="choice"
+            role="radio"
+            [class.on]="!showSynced()"
+            [attr.aria-checked]="!showSynced()"
+            (click)="showSynced.set(false)"
+          >
+            Text
+          </button>
+          <button
+            type="button"
+            class="choice"
+            role="radio"
+            [class.on]="showSynced()"
+            [attr.aria-checked]="showSynced()"
+            (click)="showSynced.set(true)"
+          >
+            Synced (LRC)
+          </button>
+        </div>
+      }
+      @if (t.instrumental && !t.lyrics_plain) {
+        <p class="notice">Instrumental: no lyrics.</p>
+      } @else {
+        <pre class="text" [class.lrc]="showSynced()">{{ showSynced() ? t.lyrics_synced : t.lyrics_plain }}</pre>
+      }
+    } @else if (texts().length) {
+      <p class="notice empty">Choose a text to read it.</p>
+    }
+  </section>
+</div>

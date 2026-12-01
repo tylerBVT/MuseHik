@@ -52,6 +52,12 @@
       @case ('create') {
         <app-playlist-editor />
       }
+      @case ('lyrics') {
+        <app-lyrics-page [id]="lyricsId()" />
+      }
+      @case ('lyrics-add') {
+        <app-lyrics-add-page />
+      }
       @case ('edit') {
         <app-playlist-editor [id]="playlistId()" />
       }

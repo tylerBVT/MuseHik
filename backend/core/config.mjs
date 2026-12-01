@@ -47,7 +47,7 @@ export function loadAppSettings() {
   }
 }
 
-/** Merges `patch` ({ profile?, musicDir? }) into the saved app settings and returns them. */
+/** Merges `patch` ({ profile?, musicDir?, lyricsVault? }) into the saved app settings and returns them. */
 export function saveAppSettings(patch) {
   const next = { ...loadAppSettings() };
   if (patch.profile !== undefined) {
@@ -57,6 +57,13 @@ export function saveAppSettings(patch) {
   if (patch.musicDir !== undefined) {
     if (!isAbsolute(String(patch.musicDir))) throw new Error('The music folder must be a full path, like C:\\Users\\you\\Music.');
     next.musicDir = resolve(patch.musicDir);
+  }
+  if (patch.lyricsVault !== undefined) {
+    if (!isAbsolute(String(patch.lyricsVault))) throw new Error('The lyrics archive must be a full path, like C:\\Users\\you\\textvault.');
+    const dir = resolve(patch.lyricsVault);
+    const repo = gitRepoAbove(dir);
+    if (repo) throw new Error(`The lyrics archive must stay out of git, but ${dir} is inside the git repository ${repo}.`);
+    next.lyricsVault = dir;
   }
   mkdirSync(dataDir, { recursive: true });
   writeFileSync(appSettingsFile(), JSON.stringify(next, null, 2));
@@ -70,6 +77,23 @@ export function saveAppSettings(patch) {
 export function musicDir() {
   return resolve(process.env.MUSIC_DIR || loadAppSettings().musicDir || config.musicDir
     || process.env.MUSEHIK_DEFAULT_MUSIC_DIR || join(backendRoot, '..', 'downloadedMusic'));
+}
+
+/** The git repository folder `dir` is in (it, or a parent, holds a .git), or null. */
+export function gitRepoAbove(dir) {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, '.git'))) return d;
+    if (dirname(d) === d) return null;
+  }
+}
+
+/**
+ * The lyrics archive ("textvault"): one JSON per song + index.db. Lives OUTSIDE the project and never in git.
+ * Priority: MUSEHIK_TEXTVAULT env > Settings > config.json "lyricsVault" > ~/textvault
+ */
+export function lyricsVault() {
+  return resolve(process.env.MUSEHIK_TEXTVAULT || loadAppSettings().lyricsVault || config.lyricsVault
+    || join(homedir(), 'textvault'));
 }
 
 /** Who uses this laptop. Not chosen yet: Poontje where the AI tools are (dev mode, separator installed), else MuttMutt. */

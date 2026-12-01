@@ -1,0 +1,200 @@
+<app-lyrics-progress />
+
+@if (queue().length) {
+  <section class="card queue" aria-label="Download list">
+    <div class="queue-head">
+      <strong>Download list</strong>
+      <span class="sub">
+        @if (queueActive()) { Artists are done one after the other; you can close this page. } @else { All done. }
+      </span>
+      <span class="spacer"></span>
+      @if (queueFinished()) {
+        <button type="button" class="link" (click)="clearFinished()">Clear finished</button>
+      }
+    </div>
+    <ul class="queue-list">
+      @for (a of queue(); track a.id) {
+        <li class="queued" [class.current]="a.status === 'fetching' || a.status === 'reading'">
+          @if (a.picture) {
+            <img [src]="a.picture" alt="" width="36" height="36" />
+          } @else {
+            <span class="pic small" aria-hidden="true">♪</span>
+          }
+          <div class="q-meta">
+            <strong>{{ a.name }}</strong>
+            <span class="q-status" [class.bad]="a.status === 'error'">{{ queueStatus(a) }}</span>
+            @if (a.status === 'fetching' && a.songs) {
+              <span class="q-meter" aria-hidden="true"><span [style.width.%]="(100 * a.processed) / a.songs"></span></span>
+            }
+          </div>
+          @if (a.status === 'stopped' || a.status === 'error') {
+            <button type="button" class="small-btn" (click)="addToList(a)">{{ a.status === 'error' ? 'Retry' : 'Resume' }}</button>
+          }
+          <button type="button" class="remove" [attr.aria-label]="'Remove ' + a.name" title="Remove from the list" (click)="removeFromList(a)">✕</button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (!artist()) {
+  <section class="card">
+    <form class="find" (submit)="$event.preventDefault(); search()">
+      <input
+        type="search"
+        class="input"
+        placeholder="Artist name, e.g. PLK"
+        aria-label="Artist"
+        autocomplete="off"
+        [value]="query()"
+        (input)="onQuery($event)"
+      />
+      <button type="submit" class="action" [disabled]="!query().trim() || searching()">
+        {{ searching() ? 'Searching...' : 'Find' }}
+      </button>
+    </form>
+    <p class="hint">
+      The artist's albums, EPs and singles are read from Deezer, then each song's lyrics are fetched from LRCLIB.
+      Songs don't need to be in your library. <strong>+ Add to list</strong> queues several artists: they are done one
+      after the other, and you can keep adding while it runs.
+    </p>
+
+    @if (artists(); as list) {
+      @if (!list.length) {
+        <p class="notice">No artist found for “{{ query() }}”.</p>
+      }
+      <ul class="artists">
+        @for (a of list; track a.id) {
+          <li class="artist-item">
+            <button type="button" class="artist" title="See the songs and choose" (click)="choose(a)">
+              @if (a.picture) {
+                <img [src]="a.picture" alt="" width="52" height="52" loading="lazy" />
+              } @else {
+                <span class="pic" aria-hidden="true">♪</span>
+              }
+              <span class="who">
+                <strong>{{ a.name }}</strong>
+                <span>{{ a.albums }} {{ a.albums === 1 ? 'release' : 'releases' }} · {{ fans(a.fans) }}</span>
+              </span>
+            </button>
+            @if (queuedIds().has(a.id)) {
+              <span class="add on">In the list</span>
+            } @else {
+              <button type="button" class="add" [attr.aria-label]="'Add ' + a.name + ' to the download list'" (click)="addToList(a)">
+                + Add to list
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+} @else {
+  <section class="card">
+    <div class="head">
+      <div class="head-line">
+        <button type="button" class="link" (click)="back()">← Another artist</button>
+        @if (queuedIds().has(artist()!.id)) {
+          <span class="add on">In the download list</span>
+        } @else {
+          <button type="button" class="add" (click)="addToList(artist()!)">+ Add the whole artist to the list</button>
+        }
+      </div>
+      <div class="chosen">
+        @if (artist()!.picture) {
+          <img [src]="artist()!.picture" alt="" width="44" height="44" />
+        }
+        <div>
+          <strong>{{ artist()!.name }}</strong>
+          @if (!loadingSongs() && songs().length) {
+            <span class="sub">
+              {{ counts().total }} songs · {{ counts().saved }} already saved
+              @if (counts().variants) { · {{ counts().variants }} other versions (live, remix…) }
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (loadingSongs()) {
+      <p class="notice">Reading the discography (all albums, EPs and singles)... this can take a few seconds.</p>
+    } @else if (songs().length) {
+      <div class="tools">
+        <input
+          type="search"
+          class="input"
+          placeholder="Filter by title or album"
+          aria-label="Filter the songs"
+          autocomplete="off"
+          [value]="filter()"
+          (input)="onFilter($event)"
+        />
+        <label class="check">
+          <input type="checkbox" [checked]="showVariants()" (change)="showVariants.set($any($event.target).checked)" />
+          Show other versions (live, remix…)
+        </label>
+      </div>
+
+      <div class="list">
+        <div class="row head-row">
+          <span class="tick">
+            <input
+              type="checkbox"
+              [checked]="allPicked()"
+              [indeterminate]="somePicked()"
+              [disabled]="!pickable().length"
+              (change)="toggleAll()"
+              aria-label="Select all songs shown"
+            />
+          </span>
+          <span>
+            {{ visible().length }} {{ visible().length === 1 ? 'song' : 'songs' }}
+            @if (chosen().length) { · <strong>{{ chosen().length }} selected</strong> }
+          </span>
+        </div>
+        <ul>
+          @for (s of visible(); track s.id) {
+            <li>
+              <label class="row" [class.disabled]="!canPick(s)">
+                <span class="tick">
+                  <input type="checkbox" [checked]="selected().has(s.id) && canPick(s)" [disabled]="!canPick(s)" (change)="toggle(s)" />
+                </span>
+                <span class="meta">
+                  <span class="title">{{ s.title }}</span>
+                  <span class="album">
+                    {{ typeLabel(s.releaseType) }}: {{ s.album }}{{ s.year ? ' · ' + s.year : '' }} · {{ formatTime(s.duration) }}
+                  </span>
+                </span>
+                @if (s.variant) {
+                  <span class="badge">other version</span>
+                }
+                @if (stateLabel(s); as label) {
+                  <span class="badge" [class.ok]="s.state === 'synced' || s.state === 'plain'">{{ label }}</span>
+                }
+              </label>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="action" [disabled]="!chosen().length" (click)="start()">
+          {{ lyrics.running() ? 'Add' : 'Get lyrics for' }} {{ chosen().length }} {{ chosen().length === 1 ? 'song' : 'songs' }}{{ lyrics.running() ? ' to the running job' : '' }}
+        </button>
+        <label class="check" title="Ask LRCLIB again even for songs whose lyrics are already saved (texts added by hand are kept)">
+          <input type="checkbox" [checked]="force()" (change)="force.set($any($event.target).checked)" />
+          Re-fetch songs already saved
+        </label>
+      </div>
+    } @else if (!error()) {
+      <p class="notice">Deezer lists no songs for this artist.</p>
+    }
+  </section>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (lyrics.error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}

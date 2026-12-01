@@ -15,7 +15,7 @@ MuseHik is a personal music app (two users, one developer). It is a **monorepo w
 |---|---|---|---|
 | User interface | `frontend/` | TypeScript, **Angular 22** (standalone components, signals) | In the Electron window, a browser, or the Android app |
 | Local server | `backend/` | **Node.js 24** (plain `node:http`, ES modules `.mjs`, no framework) + **Python** child processes | On each Windows laptop |
-| Windows app | `desktop/` | **Electron 45**, electron-builder (NSIS), electron-updater | Windows 10/11 x64 |
+| Windows app |+ `desktop/` | **Electron 45**, electron-builder (NSIS), electron-updater | Windows 10/11 x64 |
 | Cloud API | `music-api/` | **PHP 8.1+** (plain PHP, no Composer, no database) | Shared PHP web hosting (LWS, Apache) |
 | Android app | `frontend/android/` | **Capacitor 8** + native **Java** (AndroidX Media3) | Android 7+ (minSdk 24, targetSdk 36) |
 

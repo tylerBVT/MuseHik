@@ -1,0 +1,271 @@
+:host {
+  display: block;
+  padding-bottom: 88px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.search {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--text-faint);
+  border-radius: 8px;
+}
+
+.search:focus,
+.item:focus-visible,
+.choice:focus-visible,
+.action:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.choices {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.choices.small {
+  width: fit-content;
+  margin-bottom: 14px;
+}
+
+.choice {
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: none;
+  border-right: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.choice:last-child {
+  border-right: none;
+}
+
+.choice.on {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.action {
+  margin-left: auto;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.count {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.list {
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.list ul,
+ul.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letter {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 4px 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hover);
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--surface-alt);
+}
+
+.item.on {
+  background: var(--accent-bg);
+}
+
+.item.on .title {
+  color: var(--accent-hover);
+}
+
+.title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.by,
+.excerpt {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.excerpt mark {
+  color: inherit;
+  background: var(--accent-bg);
+  border-radius: 3px;
+}
+
+.badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 0.72rem;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.reader {
+  min-width: 0;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.reader h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.who {
+  margin: 4px 0 0;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.feat {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+
+.meta span {
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: var(--hover);
+  border-radius: 999px;
+}
+
+.text {
+  margin: 0;
+  font: inherit;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.text.lrc {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+.back {
+  display: none;
+  margin-bottom: 12px;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.notice {
+  margin: 20px 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.notice.error {
+  color: var(--danger);
+}
+
+/* Narrow window / phone width: one column, the list OR the open text. */
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout.reading .browse,
+  .layout:not(.reading) .reader {
+    display: none;
+  }
+
+  .back {
+    display: inline-block;
+  }
+
+  .list {
+    max-height: none;
+  }
+
+  .reader {
+    padding: 16px;
+  }
+}

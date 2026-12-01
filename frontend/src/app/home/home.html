@@ -63,6 +63,36 @@
       <span class="name">Create playlist</span>
     </button>
 
+    <!-- Lyrics archive (Documents	extsDataBase by default): laptop only, the server keeps it. -->
+    @if (hasServer) {
+      <button type="button" class="tile" (click)="nav.go({ page: 'lyrics' })">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+            <path
+              d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM8 6h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+        <span class="name">Lyrics</span>
+        @if (texts() !== null) {
+          <span class="hint">{{ texts() }} {{ texts() === 1 ? 'text' : 'texts' }}</span>
+        }
+      </button>
+
+      <button type="button" class="tile" (click)="nav.go({ page: 'lyrics-add' })">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+            <path
+              d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+        <span class="name">Add lyrics</span>
+      </button>
+    }
+
     <button type="button" class="tile" (click)="nav.go({ page: 'cloud-upload' })">
       <span class="icon">
         <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">

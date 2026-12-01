@@ -11,6 +11,8 @@ export type View =
   | { page: 'cloud-upload' }
   | { page: 'cloud-save' }
   | { page: 'create' }
+  | { page: 'lyrics'; id?: string }
+  | { page: 'lyrics-add' }
   | { page: 'playlist'; id: number }
   | { page: 'edit'; id: number };
 

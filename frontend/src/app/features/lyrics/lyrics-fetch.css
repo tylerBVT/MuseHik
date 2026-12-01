@@ -1,0 +1,261 @@
+:host {
+  display: block;
+}
+
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.pipeline li {
+  padding: 8px 10px 8px 34px;
+  position: relative;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  counter-increment: step;
+}
+
+.pipeline li::before {
+  content: counter(step);
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.pipeline strong {
+  display: block;
+  color: var(--text-strong);
+}
+
+.picker {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.source {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+select,
+.search {
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--text-faint);
+  border-radius: 8px;
+}
+
+.search {
+  flex: 1 1 200px;
+}
+
+select:focus,
+.search:focus,
+.action:focus-visible,
+.close:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.list {
+  max-height: 52vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 0;
+  border-bottom: 1px solid var(--hover);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--surface-alt);
+}
+
+.row.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  cursor: default;
+}
+
+.row.disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+}
+
+.meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title,
+.artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.artist {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.badge {
+  flex: none;
+  padding: 1px 7px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge.ok {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.notice {
+  margin: 18px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
+.action {
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.action.secondary {
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.close,
+.link {
+  padding: 2px 6px;
+  font: inherit;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.error {
+  margin: 10px 0 0;
+  color: var(--danger);
+}

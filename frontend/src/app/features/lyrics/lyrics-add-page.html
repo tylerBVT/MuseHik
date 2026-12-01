@@ -1,0 +1,150 @@
+<app-page-header title="Add lyrics" />
+
+<div class="wrap">
+  <div class="options" role="tablist" aria-label="How to add texts">
+    <button
+      type="button"
+      role="tab"
+      class="option"
+      [class.on]="option() === 'lrclib'"
+      [attr.aria-selected]="option() === 'lrclib'"
+      (click)="setOption('lrclib')"
+    >
+      <strong>From my songs (LRCLIB)</strong>
+      <span>Pick songs from your tracks or playlists; their lyrics are fetched automatically.</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="option"
+      [class.on]="option() === 'artist'"
+      [attr.aria-selected]="option() === 'artist'"
+      (click)="setOption('artist')"
+    >
+      <strong>By artist (LRCLIB)</strong>
+      <span>Give an artist: every song of their discography gets its lyrics, even songs you don't have.</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="option"
+      [class.on]="option() === 'write'"
+      [attr.aria-selected]="option() === 'write'"
+      (click)="setOption('write')"
+    >
+      <strong>Write or paste</strong>
+      <span>Type the text, or paste it from anywhere.</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="option"
+      [class.on]="option() === 'file'"
+      [attr.aria-selected]="option() === 'file'"
+      (click)="setOption('file')"
+    >
+      <strong>Import a file</strong>
+      <span>A .txt or .lrc file: title and author are read from it.</span>
+    </button>
+  </div>
+
+  @if (option() === 'lrclib') {
+    <app-lyrics-fetch />
+  } @else if (option() === 'artist') {
+    <app-lyrics-artist />
+  } @else if (saved(); as text) {
+    <section class="card done" role="status">
+      <h2>Saved</h2>
+      <p>
+        “{{ text.title }}” by {{ text.artist }} is in the lyrics archive{{
+          text.lyrics_synced ? ', with its timestamps (synced)' : ''
+        }}.
+      </p>
+      <div class="buttons">
+        <button type="button" class="action" (click)="read(text)">Read it</button>
+        <button type="button" class="action secondary" (click)="another()">Add another</button>
+      </div>
+    </section>
+  } @else {
+    @if (option() === 'file') {
+      <label class="drop">
+        <input type="file" accept=".txt,.lrc,.md,text/plain" (change)="importFile($event)" />
+        <span class="pick">Choose a file...</span>
+        <span class="hint">{{ fileName() ? 'Loaded: ' + fileName() : 'Nothing loaded yet.' }}</span>
+      </label>
+    }
+
+    <form class="card" (submit)="$event.preventDefault(); save()">
+      <div class="grid">
+        <label class="field">
+          <span class="label">Author <span class="req">*</span></span>
+          <input type="text" autocomplete="off" maxlength="200" [value]="form().artist" (input)="set('artist', $event)" />
+        </label>
+        <label class="field">
+          <span class="label">Title <span class="req">*</span></span>
+          <input type="text" autocomplete="off" maxlength="200" [value]="form().title" (input)="set('title', $event)" />
+        </label>
+        <label class="field">
+          <span class="label">Genre</span>
+          <input type="text" autocomplete="off" maxlength="60" placeholder="Optional" [value]="form().genre" (input)="set('genre', $event)" />
+        </label>
+        <label class="field">
+          <span class="label">Featuring</span>
+          <input type="text" autocomplete="off" maxlength="200" placeholder="Names, separated by commas" [value]="form().featuring" (input)="set('featuring', $event)" />
+        </label>
+        <label class="field">
+          <span class="label">Album</span>
+          <input type="text" autocomplete="off" maxlength="200" placeholder="Optional" [value]="form().album" (input)="set('album', $event)" />
+        </label>
+        <div class="pair">
+          <label class="field">
+            <span class="label">Year</span>
+            <input type="number" min="1" max="2999" placeholder="Optional" [value]="form().year" (input)="set('year', $event)" />
+          </label>
+          <label class="field">
+            <span class="label">Language</span>
+            <select [value]="form().language" (change)="set('language', $event)">
+              @for (l of languages; track l.code) {
+                <option [value]="l.code" [selected]="l.code === form().language">{{ l.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="label">Text <span class="req">*</span></span>
+        <textarea
+          rows="16"
+          spellcheck="false"
+          placeholder="Paste or type the lyrics here. Lines starting with [mm:ss.xx] are kept as synced lyrics."
+          [value]="form().lyrics"
+          (input)="set('lyrics', $event)"
+        ></textarea>
+        <span class="hint">
+          Stored like LRCLIB lyrics: one empty line between verses, section titles such as [Refrain] removed.
+          @if (looksSynced()) {
+            <strong>Timestamps found: it will also be saved as synced lyrics.</strong>
+          }
+        </span>
+      </label>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      @if (conflict()) {
+        <div class="conflict" role="alert">
+          <p>{{ conflict() }}</p>
+          <button type="button" class="action danger" [disabled]="busy()" (click)="save(true)">Replace it</button>
+        </div>
+      }
+
+      <div class="buttons">
+        <button type="submit" class="action" [disabled]="!ready() || busy()">
+          {{ busy() ? 'Saving...' : 'Save to the archive' }}
+        </button>
+        <button type="button" class="action secondary" (click)="nav.go({ page: 'lyrics' })">See all texts</button>
+      </div>
+    </form>
+  }
+</div>

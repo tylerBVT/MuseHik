@@ -15,12 +15,14 @@ import { CloudPage } from './features/cloud/cloud-page';
 import { CloudUploadPage } from './features/cloud/cloud-upload-page';
 import { CloudSavePage } from './features/cloud/cloud-save-page';
 import { UpdateBanner } from './shared/update-banner';
+import { LyricsPage } from './features/lyrics/lyrics-page';
+import { LyricsAddPage } from './features/lyrics/lyrics-add-page';
 import { AppSettingsService } from './core/app-settings.service';
 import { hasServer } from './core/platform';
 import { handleBackButton } from './core/back-button';
 
 @Component({
-  imports: [Home, TracksPage, DownloadPage, SeparatorPage, PlaylistPage, PlaylistEditor, Settings, PlayerBar, CloudPage, CloudUploadPage, CloudSavePage, UpdateBanner],
+  imports: [Home, TracksPage, DownloadPage, SeparatorPage, PlaylistPage, PlaylistEditor, Settings, PlayerBar, CloudPage, CloudUploadPage, CloudSavePage, UpdateBanner, LyricsPage, LyricsAddPage],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -34,13 +36,18 @@ export class App {
 
   /** False on the phone: the pages that need the laptop's tools (downloader, separator) are never shown there. */
   protected readonly hasServer = hasServer;
-  protected readonly serverOnly = new Set<View['page']>(['download', 'download-cloud', 'separate']);
+  protected readonly serverOnly = new Set<View['page']>(['download', 'download-cloud', 'separate', 'lyrics', 'lyrics-add']);
 
   protected readonly page = computed(() => this.nav.view().page);
   /** The playlist being shown or edited, when the current page is about one. */
   protected readonly playlistId = computed(() => {
     const view = this.nav.view();
     return view.page === 'playlist' || view.page === 'edit' ? view.id : undefined;
+  });
+  /** The text opened on the Lyrics page (e.g. right after adding it), if any. */
+  protected readonly lyricsId = computed(() => {
+    const view = this.nav.view();
+    return view.page === 'lyrics' ? view.id : undefined;
   });
 
   constructor() {

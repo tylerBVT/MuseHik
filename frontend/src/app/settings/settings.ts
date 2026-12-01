@@ -7,6 +7,7 @@ import { AppSettingsService, Profile } from '../core/app-settings.service';
 import { desktop } from '../core/desktop';
 import { LibraryService } from '../core/library.service';
 import { deviceName, hasServer } from '../core/platform';
+import { LyricsService, VaultInfo } from '../features/lyrics/lyrics.service';
 
 /** yt-dlp, the downloader's engine, as reported by GET /api/download/engine. */
 type Engine = {
@@ -64,6 +65,12 @@ export class Settings {
   protected readonly folderResult = signal<{ ok: boolean; text: string } | null>(null);
   protected readonly isDesktop = Boolean(desktop);
   protected readonly updateText = signal('');
+
+  private readonly lyrics = inject(LyricsService);
+  /** The lyrics archive (JSON per song + index.db), outside the project. */
+  protected readonly vault = signal<VaultInfo | null>(null);
+  protected readonly vaultBusy = signal(false);
+  protected readonly vaultResult = signal<{ ok: boolean; text: string } | null>(null);
   protected readonly updateChecking = signal(false);
 
   /** False on the phone: only the sections that work without the laptop's server are shown. */
@@ -75,6 +82,7 @@ export class Settings {
     if (!hasServer) return;
     void this.loadEngine();
     void this.app.load();
+    void this.loadVault();
   }
 
   protected async setProfile(profile: Profile): Promise<void> {
@@ -117,6 +125,51 @@ export class Settings {
       this.folderResult.set({ ok: false, text: (e as Error).message });
     } finally {
       this.folderBusy.set(false);
+    }
+  }
+
+  private async loadVault(): Promise<void> {
+    try {
+      this.vault.set(await this.lyrics.vault());
+    } catch (e) {
+      this.vaultResult.set({ ok: false, text: (e as Error).message });
+    }
+  }
+
+  /** Points the app at another archive folder (files are not moved; it must be outside any git project). */
+  protected async changeVault(): Promise<void> {
+    this.vaultResult.set(null);
+    try {
+      const dir = desktop ? await desktop.pickFolder() : await this.lyrics.pickVault();
+      if (!dir) return;
+      this.vaultBusy.set(true);
+      this.vault.set(await this.lyrics.setVault(dir));
+      this.vaultResult.set({ ok: true, text: 'MuseHik now uses this lyrics archive.' });
+      void this.lyrics.load();
+    } catch (e) {
+      this.vaultResult.set({ ok: false, text: (e as Error).message });
+    } finally {
+      this.vaultBusy.set(false);
+    }
+  }
+
+  /** Rebuilds index.db from the JSON files (they are the source of truth). */
+  protected async reindexVault(): Promise<void> {
+    this.vaultBusy.set(true);
+    this.vaultResult.set(null);
+    try {
+      const result = await this.lyrics.reindex();
+      this.vault.set(result.vault);
+      this.vaultResult.set(
+        result.errors.length
+          ? { ok: false, text: `Indexed ${result.songs} songs; ${result.errors.length} file(s) could not be read (first: ${result.errors[0].file}).` }
+          : { ok: true, text: `Index rebuilt from ${result.songs} song file(s).` },
+      );
+      void this.lyrics.load();
+    } catch (e) {
+      this.vaultResult.set({ ok: false, text: (e as Error).message });
+    } finally {
+      this.vaultBusy.set(false);
     }
   }
 
