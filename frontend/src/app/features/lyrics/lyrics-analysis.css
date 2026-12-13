@@ -1,0 +1,314 @@
+/* The two compared artists: validated pair (dataviz validator, both themes): blue first, orange second. Values and
+   names stay in text colours; the colour only marks which artist a bar belongs to. */
+:host {
+  --artist-a: #257de0;
+  --artist-b: #f47230;
+  display: grid;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* MuseHik always sets data-theme on <html> (ThemeService), following the system when asked to. */
+:host-context([data-theme='dark']) {
+  --artist-a: #338ced;
+  --artist-b: #e76624;
+}
+
+.card {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+p {
+  margin: 6px 0;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small {
+  font-size: 0.82rem;
+}
+
+.notice.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.action {
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.action.secondary {
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.action:focus-visible,
+select:focus-visible,
+.swap:focus-visible,
+th button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.progress {
+  height: 8px;
+  margin: 10px 0 4px;
+  overflow: hidden;
+  background: var(--hover);
+  border-radius: 999px;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.4s;
+}
+
+/* ---- two artists ---- */
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.picker {
+  display: inline-flex;
+  flex: 1 1 220px;
+  gap: 8px;
+  align-items: center;
+}
+
+.picker i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.picker.a i {
+  background: var(--artist-a);
+}
+
+.picker.b i {
+  background: var(--artist-b);
+}
+
+select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.swap {
+  width: 34px;
+  height: 34px;
+  font: inherit;
+  color: var(--text-strong);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.compare {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 8px;
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: 8px;
+}
+
+.metric:hover {
+  background: var(--hover);
+}
+
+.label {
+  display: grid;
+  font-size: 0.92rem;
+}
+
+.bars {
+  display: grid;
+  gap: 2px; /* the 2px surface gap between the two bars */
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.2em 2.6em;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  height: 12px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0; /* rounded data end, square at the baseline */
+}
+
+.bar.a .fill {
+  background: var(--artist-a);
+}
+
+.bar.b .fill {
+  background: var(--artist-b);
+}
+
+.mean {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-muted);
+  border-radius: 1px;
+}
+
+.num {
+  text-align: right;
+  color: var(--text);
+}
+
+.rank {
+  font-size: 0.78rem;
+}
+
+/* ---- every artist ---- */
+.few {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 10px;
+  font-size: 0.88rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 8px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  vertical-align: bottom;
+  background: var(--surface);
+}
+
+th button {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-align: inherit;
+  white-space: normal;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+th[aria-sort='descending'] button::after {
+  content: ' ↓';
+}
+
+th[aria-sort='ascending'] button::after {
+  content: ' ↑';
+}
+
+.n {
+  text-align: right;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+/* The two compared artists, marked in the table by a bar of their colour (the name says who). */
+tr.a th {
+  box-shadow: inset 4px 0 0 var(--artist-a);
+}
+
+tr.b th {
+  box-shadow: inset 4px 0 0 var(--artist-b);
+}
+
+tbody tr:hover {
+  background: var(--hover);
+}
+
+.foot {
+  margin: 0 4px 24px;
+}
+
+@media (max-width: 640px) {
+  .metric {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

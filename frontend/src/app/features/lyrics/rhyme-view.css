@@ -1,0 +1,219 @@
+:host {
+  display: block;
+}
+
+/* Side panel under the text when the reader column is narrow. The bubble (.tip) stays outside: a container would
+   make its position: fixed relative to the container instead of the window. */
+.frame {
+  container-type: inline-size;
+}
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin: 0 -4px 12px;
+  padding: 8px 4px;
+  font-size: 0.88rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.controls label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.controls input[type='range'] {
+  width: 120px;
+  accent-color: var(--accent);
+}
+
+.controls output {
+  min-width: 5.5em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
+  align-items: start;
+}
+
+.text {
+  font-size: 1.02rem;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  min-height: 1.95em;
+  white-space: pre-wrap;
+}
+
+.rhyme {
+  border-radius: 2px;
+  outline: 2px solid transparent;
+  transition: outline-color 0.1s;
+}
+
+.rhyme.lit {
+  outline-color: var(--text-strong);
+}
+
+.unsure {
+  text-decoration: underline wavy var(--danger);
+  text-underline-offset: 4px;
+}
+
+.ipa {
+  margin: -4px 0 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ipa.review {
+  color: var(--danger);
+}
+
+aside {
+  position: sticky;
+  top: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+aside section {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* The bubble next to the hovered rhyme. It never takes the pointer, so moving along the text stays smooth. */
+.tip {
+  position: fixed;
+  z-index: 20;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.tip.above {
+  transform: translateY(-100%);
+}
+
+.detail {
+  padding: 6px 0;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.detail:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+dt {
+  color: var(--text-muted);
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.fam {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 1px 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.fam.on {
+  border-color: var(--text-strong);
+}
+
+.fam:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.fam i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.foot {
+  margin-top: 14px;
+}
+
+@container (max-width: 720px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  aside {
+    position: static;
+  }
+}

@@ -6,7 +6,9 @@
       <input
         type="search"
         class="search"
-        [placeholder]="mode() === 'titles' ? 'Filter by title, author, album, genre' : 'Words in the lyrics'"
+        [placeholder]="
+          mode() === 'titles' ? 'Filter by title, author, album, genre' : mode() === 'words' ? 'Words in the lyrics' : 'A sound or a line ending: hameur, la vie de rêve'
+        "
         aria-label="Search the texts"
         autocomplete="off"
         [value]="query()"
@@ -32,6 +34,16 @@
           (click)="setMode('words')"
         >
           In the lyrics
+        </button>
+        <button
+          type="button"
+          class="choice"
+          role="radio"
+          [class.on]="mode() === 'rhymes'"
+          [attr.aria-checked]="mode() === 'rhymes'"
+          (click)="setMode('rhymes')"
+        >
+          Rhymes
         </button>
       </div>
       <button type="button" class="action" (click)="nav.go({ page: 'lyrics-add' })">Add lyrics</button>
@@ -63,7 +75,9 @@
                   <span class="title">{{ t.title }}</span>
                   <span class="by">
                     {{ t.artist }}
-                    @if (t.source === 'manual') {
+                    @if (t.journal) {
+                      <span class="badge">journal</span>
+                    } @else if (t.source === 'manual') {
                       <span class="badge">added by hand</span>
                     } @else if (t.has_synced) {
                       <span class="badge">synced</span>
@@ -75,6 +89,46 @@
           </ul>
         }
       </div>
+    } @else if (mode() === 'rhymes') {
+      @if (!query().trim()) {
+        <p class="notice">
+          Type a sound, a word or the end of a line: every line whose ending rhymes with it, from all the artists,
+          strongest first.
+        </p>
+      } @else if (searching() && !rhymeHits()) {
+        <p class="notice">Searching…</p>
+      } @else if (searchError()) {
+        <p class="notice error">{{ searchError() }}</p>
+      } @else if (rhymeHits(); as found) {
+        <p class="count">
+          “{{ found.requete }}” sounds /{{ found.ipa }}/ · {{ found.resultats.length }}
+          {{ found.resultats.length === 1 ? 'line' : 'lines' }}
+          @if (searching()) {
+            · searching…
+          }
+        </p>
+        @if (!found.resultats.length) {
+          <p class="notice">No indexed line rhymes with it. (Run “uv run rimes indexer” in entrepot-rimes to index every text.)</p>
+        }
+        <ul class="list hits">
+          @for (h of found.resultats; track h.text_id + h.vers_idx) {
+            <li>
+              <button type="button" class="item" [class.on]="open()?.id === h.text_id" (click)="openLine(h.text_id, h.ligne)">
+                <span class="excerpt rhyme-line">{{ h.ligne.slice(0, h.debut) }}<mark>{{ h.ligne.slice(h.debut, h.fin) }}</mark>{{ h.ligne.slice(h.fin) }}</span>
+                <span class="by">
+                  {{ h.artiste }} — {{ h.titre }}
+                  <span class="badge" [title]="'Strength ' + h.force + ' · /' + h.ipa + '/'">
+                    {{ h.n }} syll. · {{ h.force.toFixed(2) }}
+                  </span>
+                  @if (h.meme_mot) {
+                    <span class="badge">same word</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
     } @else {
       @if (!query().trim()) {
         <p class="notice">Type words to find them in every text (accents ignored, “quoted phrases” work).</p>
@@ -129,9 +183,10 @@
         @if (t.language) {
           <span>{{ languageName(t.language) }}</span>
         }
-        <span>{{ t.source === 'manual' ? 'Added by hand' : 'From LRCLIB' }}</span>
+        <span>{{ t.journal ? 'Personal journal (not analysed with the archive)' : t.source === 'manual' ? 'Added by hand' : 'From LRCLIB' }}</span>
       </p>
-      @if (t.lyrics_synced) {
+      <div class="reader-tools">
+      @if (t.lyrics_synced && !rhymes()) {
         <div class="choices small" role="radiogroup" aria-label="Show">
           <button
             type="button"
@@ -155,8 +210,28 @@
           </button>
         </div>
       }
+      @if (t.lyrics_plain) {
+        <button
+          type="button"
+          class="detect"
+          [class.on]="rhymes()"
+          [disabled]="detecting()"
+          [attr.aria-pressed]="!!rhymes()"
+          (click)="toggleRhymes()"
+        >
+          {{ detecting() ? 'Detecting rhymes…' : rhymes() ? 'Hide rhymes' : 'Detect rhymes' }}
+        </button>
+      }
+      </div>
+      @if (rhymeError()) {
+        <p class="notice error">{{ rhymeError() }}</p>
+      }
       @if (t.instrumental && !t.lyrics_plain) {
         <p class="notice">Instrumental: no lyrics.</p>
+      } @else if (rhymes(); as data) {
+        <app-rhyme-view [text]="t.lyrics_plain ?? ''" [data]="data" />
+      } @else if (!showSynced() && focused(); as f) {
+        <pre class="text">{{ f.before }}<mark class="focus">{{ f.line }}</mark>{{ f.after }}</pre>
       } @else {
         <pre class="text" [class.lrc]="showSynced()">{{ showSynced() ? t.lyrics_synced : t.lyrics_plain }}</pre>
       }

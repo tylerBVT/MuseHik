@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { API } from '../../core/api';
 import { hasServer } from '../../core/platform';
+import { RhymeData } from './rhymes';
 
 /** A library song's lyrics: synced (LRC) or plain text archived, instrumental, not found on LRCLIB, or lookup error. */
 export type LyricsState = 'synced' | 'plain' | 'instrumental' | 'not_found' | 'error';
@@ -47,6 +48,8 @@ export type TextSummary = {
   has_synced: boolean;
   /** 'lrclib' (fetched) or 'manual' (added by hand). */
   source: string | null;
+  /** In the personal journal: left out of every analysis of the archive (index, sound search, finder, stats). */
+  journal?: boolean;
 };
 
 /** A full archived text: the JSON file (schema_version 1). */
@@ -62,6 +65,77 @@ export type LyricsText = TextSummary & {
 
 /** A full-text search hit; `excerpt` marks the matched words with [ and ]. */
 export type TextHit = { id: string; title: string; artist: string; album: string; has_synced: boolean; excerpt: string };
+
+/** A line whose ending rhymes with the searched sound (GET /api/lyrics/rhymes?q=). */
+export type RhymeHit = {
+  text_id: string;
+  artiste: string;
+  titre: string;
+  vers_idx: number;
+  ligne: string;
+  /** The part that rhymes, as positions in `ligne`. */
+  debut: number;
+  fin: number;
+  force: number;
+  /** Syllables that rhyme with the query. */
+  n: number;
+  ipa: string;
+  couplet_pos: number;
+  /** Longest end rhyme the detector found on this line in its own text. */
+  rime_n: number | null;
+  meme_mot: boolean;
+};
+export type RhymeSearch = { requete: string; ipa: string; resultats: RhymeHit[] };
+
+/** Rhyme finder (GET /api/lyrics/rhymes/find): the best different rhymes for the end of a line. */
+export type RhymeCandidate = {
+  /** The words that rhyme, as found in the corpus ("faire un tour"). */
+  rime: string;
+  force: number;
+  /** Syllables that rhyme with the end of the line. */
+  n: number;
+  ipa: string;
+  /** How many corpus lines end with it, by how many artists. */
+  vers: number;
+  artistes: number;
+  exemples: RhymeExample[];
+};
+/** A line of a rhyme finder example's text: `marque` = the rhyme found, `partenaire` = what it rhymed with there. */
+export type ContextLine = { ligne: string; courant: boolean; marque: [number, number] | null; partenaire: [number, number] | null };
+export type RhymeExample = RhymeHit & { contexte: ContextLine[] };
+export type RhymeFinderAnswer = { phrase: string; ipa: string; candidats: RhymeCandidate[]; autres: number };
+
+/** The "Analyse every text" run (GET /api/lyrics/analysis). */
+export type AnalysisJob = {
+  status: 'running' | 'done' | 'cancelled' | 'failed';
+  done: number;
+  total: number | null;
+  already: number;
+  errors: number;
+  error: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+};
+/** How much of the archive the rhyme detector has analysed with its current settings. */
+export type AnalysisState = { textes: number; analyses: number; anciens: number; vers: number; job: AnalysisJob | null };
+
+/** One artist's numbers (GET /api/lyrics/analysis/stats); shares are 0-1. */
+export type ArtistStats = {
+  artiste: string;
+  textes: number;
+  vers: number;
+  riches: number;
+  suffisantes: number;
+  pauvres: number;
+  multis_par_vers: number;
+  multis_part: number;
+  longueur_multi: number;
+  multis_longues: number;
+  internes: number;
+  densite: number;
+  rimes_par_vers: number;
+};
+export type ArtistStatsAnswer = { artistes: ArtistStats[]; colonnes: Record<string, string>; textes_min: number };
 
 /** A Deezer artist (GET /api/lyrics/artists?q=). */
 export type ArtistHit = { id: number; name: string; picture: string; albums: number; fans: number };
@@ -108,8 +182,13 @@ export type NewText = {
   year?: string;
   featuring?: string;
   language?: string;
+  /** Save it in the personal journal (see TextSummary.journal). */
+  journal?: boolean;
   overwrite?: boolean;
 };
+
+/** What saving gives back: the text, or the first part of a long journal text saved in `parts` texts. */
+export type SavedText = LyricsText & { parts?: number; last_title?: string };
 
 /** An API error that keeps its HTTP status (409: this text is already in the archive). */
 export class LyricsError extends Error {
@@ -291,14 +370,51 @@ export class LyricsService {
     return call<LyricsText>(`/songs/${id}`);
   }
 
+  /** The text's rhymes, from the rhyme detector (a few seconds the first time, then cached). */
+  rhymes(id: string): Promise<RhymeData> {
+    return call<RhymeData>(`/songs/${id}/rhymes`);
+  }
+
+  /** The text's rhymes if it was already analysed (fast, nothing new is computed), else null. */
+  rhymesIfAnalysed(id: string): Promise<RhymeData | null> {
+    return call<RhymeData | null>(`/songs/${id}/rhymes?ifAnalysed=1`);
+  }
+
+  /** The `n` best different rhymes in the corpus for the end of `phrase`. */
+  findRhymes(phrase: string, n = 5): Promise<RhymeFinderAnswer> {
+    return call<RhymeFinderAnswer>(`/rhymes/find?q=${encodeURIComponent(phrase)}&n=${n}`);
+  }
+
+  analysisState(): Promise<AnalysisState> {
+    return call<AnalysisState>('/analysis');
+  }
+
+  /** Analyses every text not analysed yet, in the background. */
+  analyseAll(): Promise<AnalysisJob> {
+    return call<AnalysisJob>('/analysis/run', { method: 'POST' });
+  }
+
+  stopAnalysis(): Promise<AnalysisJob> {
+    return call<AnalysisJob>('/analysis/stop', { method: 'POST' });
+  }
+
+  artistStats(): Promise<ArtistStatsAnswer> {
+    return call<ArtistStatsAnswer>('/analysis/stats');
+  }
+
+  /** Lines of every indexed text whose ending rhymes with a sound ("hameur"). */
+  searchRhymes(q: string): Promise<RhymeSearch> {
+    return call<RhymeSearch>(`/rhymes?q=${encodeURIComponent(q)}`);
+  }
+
   /** Full-text search in the archived lyrics (accents ignored). */
   searchTexts(query: string): Promise<TextHit[]> {
     return call<TextHit[]>(`/search?q=${encodeURIComponent(query)}`);
   }
 
   /** "Add lyrics": saved like an LRCLIB result. Throws a LyricsError with status 409 when the text already exists. */
-  async add(text: NewText): Promise<LyricsText> {
-    const saved = await call<LyricsText>('/songs', { method: 'POST', body: JSON.stringify(text) });
+  async add(text: NewText): Promise<SavedText> {
+    const saved = await call<SavedText>('/songs', { method: 'POST', body: JSON.stringify(text) });
     void this.load(); // a library song with this title and artist now shows its lyrics badge
     return saved;
   }

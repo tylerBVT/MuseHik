@@ -56,9 +56,18 @@
     <section class="card done" role="status">
       <h2>Saved</h2>
       <p>
-        “{{ text.title }}” by {{ text.artist }} is in the lyrics archive{{
-          text.lyrics_synced ? ', with its timestamps (synced)' : ''
-        }}.
+        @if (text.parts) {
+          Your text by {{ text.artist }} is in your personal journal, in {{ text.parts }} parts: “{{ text.title }}” to
+          “{{ text.last_title }}”, grouped under the album “{{ text.album }}”.
+        } @else {
+          “{{ text.title }}” by {{ text.artist }} is in
+          {{ text.journal ? 'your personal journal' : 'the lyrics archive' }}{{
+            text.lyrics_synced ? ', with its timestamps (synced)' : ''
+          }}.
+        }
+        @if (text.journal) {
+          It stays out of every analysis; you can still detect its rhymes when you read it.
+        }
       </p>
       <div class="buttons">
         <button type="button" class="action" (click)="read(text)">Read it</button>
@@ -68,9 +77,9 @@
   } @else {
     @if (option() === 'file') {
       <label class="drop">
-        <input type="file" accept=".txt,.lrc,.md,text/plain" (change)="importFile($event)" />
-        <span class="pick">Choose a file...</span>
-        <span class="hint">{{ fileName() ? 'Loaded: ' + fileName() : 'Nothing loaded yet.' }}</span>
+        <input type="file" accept=".txt,.lrc,.md,.pdf,text/plain,application/pdf" [disabled]="!!reading()" (change)="importFile($event)" />
+        <span class="pick">{{ reading() || 'Choose a file...' }}</span>
+        <span class="hint">{{ fileName() ? 'Loaded: ' + fileName() : 'A .txt, .lrc or .pdf file. Nothing loaded yet.' }}</span>
       </label>
     }
 
@@ -123,9 +132,24 @@
         ></textarea>
         <span class="hint">
           Stored like LRCLIB lyrics: one empty line between verses, section titles such as [Refrain] removed.
+          @if (tooLongForSong() && !journal()) {
+            <strong class="warn">This text is too long for a song ({{ lineCount() }} lines). Save it in your personal journal: it is then cut into parts.</strong>
+          }
           @if (looksSynced()) {
             <strong>Timestamps found: it will also be saved as synced lyrics.</strong>
           }
+        </span>
+      </label>
+
+      <label class="journal" [class.on]="journal()">
+        <input type="checkbox" [checked]="journal()" (change)="journal.set(!journal())" />
+        <span>
+          <span class="label">Save in my personal journal</span>
+          <span class="hint">
+            Kept out of every analysis: the rhyme index, the search by sound, the rhyme finder and the artist stats.
+            You can still detect its rhymes when you read it. A long text (a whole notebook, a PDF) is saved in parts,
+            cut at empty lines.
+          </span>
         </span>
       </label>
 
@@ -141,7 +165,7 @@
 
       <div class="buttons">
         <button type="submit" class="action" [disabled]="!ready() || busy()">
-          {{ busy() ? 'Saving...' : 'Save to the archive' }}
+          {{ busy() ? 'Saving...' : journal() ? 'Save to my journal' : 'Save to the archive' }}
         </button>
         <button type="button" class="action secondary" (click)="nav.go({ page: 'lyrics' })">See all texts</button>
       </div>

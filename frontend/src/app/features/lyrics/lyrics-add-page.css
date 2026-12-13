@@ -149,10 +149,39 @@ textarea:focus,
   color: var(--text-muted);
 }
 
+.journal {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.journal.on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.journal input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.journal > span {
+  display: grid;
+  gap: 2px;
+}
+
 .hint strong {
   display: block;
   color: var(--success);
   font-weight: 600;
+}
+
+.hint strong.warn {
+  color: var(--danger);
 }
 
 .buttons {

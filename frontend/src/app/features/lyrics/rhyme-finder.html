@@ -1,0 +1,83 @@
+<app-page-header title="Rhyme finder" />
+
+<section class="card">
+  <label for="line" class="what">Write a line: the best rhymes for its ending, found in every text of the archive.</label>
+  <textarea
+    id="line"
+    rows="2"
+    placeholder="J'ai la rage au ventre…"
+    autocomplete="off"
+    spellcheck="false"
+    [value]="phrase()"
+    (input)="onInput($event)"
+    (keydown)="onKey($event)"
+  ></textarea>
+  <div class="row">
+    <button type="button" class="action" [disabled]="searching() || !phrase().trim()" (click)="find()">
+      {{ searching() ? 'Searching…' : 'Find rhymes' }}
+    </button>
+    @if (answer(); as a) {
+      <span class="muted">Your line ends in /{{ a.ipa }}/</span>
+    }
+  </div>
+</section>
+
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+@if (answer(); as a) {
+  @if (!a.candidats.length) {
+    <p class="notice">
+      Nothing in the archive rhymes with it strongly enough. Try another ending, or analyse more texts in “Lyrics analysis”.
+    </p>
+  }
+  @if (a.candidats.length) {
+    <p class="legend muted small">
+      <mark>Highlighted</mark>: the rhyme for your line · <mark class="partner">underlined</mark>: what it rhymed with in
+      the song. Click an example to open the song there.
+    </p>
+  }
+  <ol class="candidates">
+    @for (c of a.candidats; track c.rime; let i = $index) {
+      <li class="card candidate">
+        <div class="head">
+          <span class="rank">{{ i + 1 }}</span>
+          <span class="rhyme">{{ c.rime }}</span>
+          <span class="meta">
+            {{ c.n }} {{ c.n === 1 ? 'syllable' : 'syllables' }} · strength {{ c.force.toFixed(2) }} · /{{ c.ipa }}/
+          </span>
+        </div>
+        <p class="muted small">
+          Ends {{ c.vers }} {{ c.vers === 1 ? 'line' : 'lines' }} of the archive, by {{ c.artistes }}
+          {{ c.artistes === 1 ? 'artist' : 'artists' }}
+        </p>
+        <ul class="examples">
+          @for (e of c.exemples; track e.text_id + e.vers_idx) {
+            <li>
+              <button type="button" class="example" (click)="open(e)" [title]="'Open ' + e.titre + ' on this line'">
+                <span class="by">{{ e.artiste }} — {{ e.titre }}</span>
+                @if (e.contexte.length) {
+                  <span class="excerpt">
+                    @for (l of e.contexte; track $index) {
+                      <span class="line" [class.current]="l.courant"
+                        >@for (p of pieces(l); track $index) {@if (p.kind === 'found') {<mark>{{ p.text }}</mark>} @else if (p.kind === 'partner') {<mark class="partner">{{ p.text }}</mark>} @else {{{ p.text }}}}</span
+                      >
+                    }
+                  </span>
+                } @else {
+                  <span class="line current">{{ e.ligne.slice(0, e.debut) }}<mark>{{ e.ligne.slice(e.debut, e.fin) }}</mark>{{ e.ligne.slice(e.fin) }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ol>
+  @if (a.autres) {
+    <button type="button" class="action secondary more" [disabled]="searching()" (click)="find(true)">
+      {{ a.autres }} more {{ a.autres === 1 ? 'rhyme' : 'rhymes' }}: show 5 more
+    </button>
+  }
+}

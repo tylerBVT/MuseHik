@@ -1,0 +1,157 @@
+<app-page-header title="Lyrics analysis" />
+
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+<section class="card" aria-labelledby="archive-title">
+  <h2 id="archive-title">Rhyme analysis of the archive</h2>
+  @if (state(); as s) {
+    <p>
+      <strong>{{ s.analyses | number }}</strong> of {{ s.textes | number }} French texts analysed ·
+      {{ s.vers | number }} lines in the rhyme index
+      @if (s.anciens) {
+        · {{ s.anciens }} with older settings
+      }
+    </p>
+    @if (s.job; as job) {
+      @if (job.status === 'running') {
+        <div class="progress" role="progressbar" [attr.aria-valuenow]="job.done" aria-valuemin="0" [attr.aria-valuemax]="job.total ?? 0">
+          <span [style.width.%]="job.total ? (job.done / job.total) * 100 : 0"></span>
+        </div>
+        <p class="muted">
+          Analysing… {{ job.done }} / {{ job.total ?? '…' }} texts
+          @if (job.errors) {
+            · {{ job.errors }} could not be read
+          }
+        </p>
+      } @else if (job.status === 'failed') {
+        <p class="notice error">The last run failed: {{ job.error }}</p>
+      } @else if (job.status === 'cancelled') {
+        <p class="muted">Stopped after {{ job.done }} texts. What was analysed stays analysed.</p>
+      }
+    }
+    <div class="row">
+      @if (running()) {
+        <button type="button" class="action secondary" (click)="stop()">Stop</button>
+      } @else {
+        <button type="button" class="action" [disabled]="busy() || !toDo()" (click)="analyseAll()">
+          {{ toDo() ? 'Analyse every text (' + toDo() + ' to do)' : 'Every text is analysed' }}
+        </button>
+      }
+      <button type="button" class="action secondary" (click)="nav.go({ page: 'lyrics' })">Open the texts</button>
+    </div>
+    <p class="muted small">
+      Texts added later, or a change in the detector's settings, show up here as “to do”. An analysed text shows its
+      rhymes as soon as you open it.
+    </p>
+  } @else if (!error()) {
+    <p class="muted">Loading…</p>
+  }
+</section>
+
+@if (stats(); as st) {
+  <section class="card" aria-labelledby="compare-title">
+    <h2 id="compare-title">Compare two artists</h2>
+    <div class="pickers">
+      <label class="picker a">
+        <i aria-hidden="true"></i>
+        <select [value]="a()" (change)="pick('a', $event)" aria-label="First artist">
+          @for (r of artists(); track r.artiste) {
+            <option [value]="r.artiste" [selected]="r.artiste === a()">{{ r.artiste }} ({{ r.textes }})</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="swap" (click)="swap()" aria-label="Swap the two artists" title="Swap">⇄</button>
+      <label class="picker b">
+        <i aria-hidden="true"></i>
+        <select [value]="b()" (change)="pick('b', $event)" aria-label="Second artist">
+          @for (r of artists(); track r.artiste) {
+            <option [value]="r.artiste" [selected]="r.artiste === b()">{{ r.artiste }} ({{ r.textes }})</option>
+          }
+        </select>
+      </label>
+    </div>
+    @if (pairA(); as A) {
+      @if (pairB(); as B) {
+        <p class="muted small">
+          {{ A.textes }} texts, {{ A.vers | number }} lines · {{ B.textes }} texts, {{ B.vers | number }} lines.
+          @if (A.textes < st.textes_min || B.textes < st.textes_min) {
+            <strong>Fewer than {{ st.textes_min }} texts: these numbers are mostly chance.</strong>
+          }
+        </p>
+        <div class="compare">
+          @for (m of rows(); track m.key) {
+            <div class="metric" [title]="m.help">
+              <div class="label">
+                {{ m.label }}
+                <span class="muted small">average {{ value(m.mean, m.pct) }}</span>
+              </div>
+              <div class="bars">
+                <div class="bar a" [title]="A.artiste + ': ' + value(m.a, m.pct) + ', ' + m.rankA + ' of ' + m.of">
+                  <span class="track"><span class="fill" [style.width.%]="width(m.a, m.max)"></span>
+                    <span class="mean" [style.left.%]="width(m.mean, m.max)"></span></span>
+                  <span class="num">{{ value(m.a, m.pct) }}</span>
+                  <span class="rank muted">{{ m.rankA ? '#' + m.rankA : '' }}</span>
+                </div>
+                <div class="bar b" [title]="B.artiste + ': ' + value(m.b, m.pct) + ', ' + m.rankB + ' of ' + m.of">
+                  <span class="track"><span class="fill" [style.width.%]="width(m.b, m.max)"></span>
+                    <span class="mean" [style.left.%]="width(m.mean, m.max)"></span></span>
+                  <span class="num">{{ value(m.b, m.pct) }}</span>
+                  <span class="rank muted">{{ m.rankB ? '#' + m.rankB : '' }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <p class="muted small">
+          Each bar is scaled to the highest artist; the thin line is the average; # is the rank among the
+          {{ rows()[0]?.of }} artists with {{ st.textes_min }} texts or more. Hover a row for what it counts.
+        </p>
+      }
+    }
+  </section>
+
+  <section class="card" aria-labelledby="all-title">
+    <h2 id="all-title">Every artist</h2>
+    <label class="few">
+      <input type="checkbox" [checked]="showFew()" (change)="showFew.set(!showFew())" />
+      Also artists with fewer than {{ st.textes_min }} texts
+    </label>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ariaSort('artiste')">
+              <button type="button" (click)="sortBy('artiste')">Artist</button>
+            </th>
+            <th scope="col" class="n" [attr.aria-sort]="ariaSort('textes')">
+              <button type="button" (click)="sortBy('textes')">Texts</button>
+            </th>
+            @for (m of metrics; track m.key) {
+              <th scope="col" class="n" [attr.aria-sort]="ariaSort(m.key)" [title]="st.colonnes[m.key]">
+                <button type="button" (click)="sortBy(m.key)">{{ m.label }}</button>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of table(); track r.artiste) {
+            <tr [class.a]="r.artiste === a()" [class.b]="r.artiste === b()">
+              <th scope="row">{{ r.artiste }}</th>
+              <td class="n">{{ r.textes }}</td>
+              @for (m of metrics; track m.key) {
+                <td class="n">{{ value($any(r)[m.key], m.pct) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="muted small foot">
+    Counted like the highlighter's default view: rhymes at its default strength or more, and at most 4 lines apart. These
+    numbers are only as good as the detector: each rhyme you confirm or reject in “Detect rhymes” makes them better.
+  </p>
+}

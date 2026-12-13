@@ -24,6 +24,7 @@
     "@capacitor/file-transfer": "^2.0.6",
     "@capacitor/filesystem": "^8.1.5",
     "music-metadata": "^12.8.1",
+    "pdfjs-dist": "6.5.438",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

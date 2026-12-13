@@ -1,0 +1,79 @@
+<app-page-header title="Ask the lyrics" />
+
+<section class="card">
+  <label for="question" class="what">Ask in plain words: the closest passages of the archive, and a short answer from the local AI.</label>
+  <textarea
+    id="question"
+    rows="2"
+    placeholder="Des extraits sur la solitude… / a bit about depression that rhymes with 'tambour'"
+    autocomplete="off"
+    [value]="query()"
+    (input)="query.set(value($event))"
+    (keydown)="onKey($event)"
+  ></textarea>
+  <div class="filters">
+    <label>
+      <span class="muted small">Artist (optional)</span>
+      <input type="text" placeholder="IAM" [value]="artist()" (input)="artist.set(value($event))" (keydown)="onKey($event)" />
+    </label>
+    <label>
+      <span class="muted small">Ends on the sound (optional)</span>
+      <input type="text" placeholder="tambour" [value]="rhyme()" (input)="rhyme.set(value($event))" (keydown)="onKey($event)" />
+    </label>
+  </div>
+  <div class="row">
+    <button type="button" class="action" [disabled]="!!busy() || !query().trim()" (click)="run()">
+      {{ busy() === 'ask' ? 'Thinking…' : busy() === 'search' ? 'Searching…' : withAnswer() ? 'Ask' : 'Search' }}
+    </button>
+    <label class="toggle">
+      <input type="checkbox" [checked]="withAnswer()" (change)="withAnswer.set(!withAnswer())" />
+      Write an answer with the AI
+    </label>
+  </div>
+</section>
+
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+@if (result(); as r) {
+  @if (r.answer) {
+    <section class="card answer">
+      <p class="muted small">Answer by {{ r.model }}, only from the passages below</p>
+      <p class="text">{{ r.answer }}</p>
+    </section>
+  }
+  <p class="muted small">
+    {{ r.passages.length }} {{ r.passages.length === 1 ? 'passage' : 'passages' }}
+    @if (r.rhyme) {
+      ending on /{{ r.rhyme }}/
+    }
+    · searched for “{{ r.semantic_query }}” · {{ (r.took_ms / 1000).toFixed(1) }} s
+  </p>
+  @if (!r.passages.length) {
+    <p class="notice">Nothing matches. Try other words, or leave out the artist or the rhyme.</p>
+  }
+  <ol class="passages">
+    @for (p of r.passages; track p.id; let i = $index) {
+      <li>
+        <button type="button" class="card passage" (click)="open(p)" [title]="'Open ' + p.title + ' on this passage'">
+          <span class="head">
+            <span class="rank">{{ i + 1 }}</span>
+            <span class="by">{{ p.artist }} — {{ p.title }}</span>
+            <span class="meta">
+              lines {{ p.start_line }}–{{ p.end_line }} · match {{ p.score.toFixed(2) }}
+              @if (p.rhyme !== null) {
+                · rhyme {{ p.rhyme.toFixed(2) }}
+              }
+            </span>
+          </span>
+          <span class="excerpt">
+            @for (l of lines(p); track $index) {
+              <span class="line">{{ l }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+}

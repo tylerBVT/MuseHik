@@ -49,7 +49,41 @@
 
 .choices.small {
   width: fit-content;
+}
+
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
   margin-bottom: 14px;
+}
+
+.detect {
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.detect.on {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.detect:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.detect:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .choice {
@@ -268,4 +302,19 @@ ul.list {
   .reader {
     padding: 16px;
   }
+}
+
+/* Rhyme search: the line itself is the result, so it reads first and in full. */
+.excerpt.rhyme-line {
+  font-size: 0.95rem;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+/* The line chosen in the rhyme results, marked in the open text. */
+.text mark.focus {
+  color: inherit;
+  background: var(--accent-bg);
+  border-radius: 3px;
+  outline: 2px solid var(--accent);
 }

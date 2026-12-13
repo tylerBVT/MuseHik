@@ -3,9 +3,13 @@ import { NavService } from '../../core/nav.service';
 import { PageHeader } from '../../shared/page-header';
 import { LyricsArtist } from './lyrics-artist';
 import { LyricsFetch } from './lyrics-fetch';
-import { LyricsError, LyricsService, LyricsText, NewText } from './lyrics.service';
+import { LyricsError, LyricsService, LyricsText, NewText, SavedText } from './lyrics.service';
+import { pdfToText } from './pdf-text';
 
-type Form = Required<Omit<NewText, 'overwrite'>>;
+/** Longer than this, a text is no song: only the personal journal takes it (saved in parts). Same as the backend. */
+const SONG_MAX = 100_000;
+
+type Form = Required<Omit<NewText, 'overwrite' | 'journal'>>;
 const EMPTY: Form = { artist: '', title: '', genre: '', album: '', year: '', featuring: '', language: '', lyrics: '' };
 
 /** What a text file tells about itself: LRC tags ([ar:], [ti:], [al:]) first, else "Artist - Title.txt". */
@@ -39,11 +43,17 @@ export class LyricsAddPage {
   protected readonly option = signal<'lrclib' | 'artist' | 'write' | 'file'>('lrclib');
   protected readonly form = signal<Form>({ ...EMPTY });
   protected readonly fileName = signal('');
+  /** Personal journal: kept out of every analysis. Stays ticked for the next text (several journal entries in a row). */
+  protected readonly journal = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   /** The text already exists: offer to replace it. */
   protected readonly conflict = signal('');
-  protected readonly saved = signal<LyricsText | null>(null);
+  protected readonly saved = signal<SavedText | null>(null);
+  /** Reading a PDF: "Reading page 12 / 800...". */
+  protected readonly reading = signal('');
+  protected readonly lineCount = computed(() => this.form().lyrics.split('\n').length);
+  protected readonly tooLongForSong = computed(() => this.form().lyrics.length > SONG_MAX);
   protected readonly looksSynced = computed(
     () => (this.form().lyrics.match(/^\s*\[\d{1,3}:\d{1,2}/gm) ?? []).length >= 3,
   );
@@ -79,11 +89,32 @@ export class LyricsAddPage {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    if (file.size > 500_000) {
-      this.error.set('This file is too big for a text (500 KB at most).');
+    const pdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+    if (file.size > (pdf ? 300_000_000 : 12_000_000)) {
+      this.error.set(pdf ? 'This PDF is too big (300 MB at most).' : 'This file is too big for a text (12 MB at most).');
       return;
     }
-    const content = await file.text();
+    this.error.set('');
+    let content: string;
+    try {
+      if (pdf) {
+        this.reading.set('Reading the PDF...');
+        content = await pdfToText(file, (done, total) => this.reading.set(`Reading page ${done} / ${total}...`));
+        if (!content.trim()) {
+          this.error.set('No text found in this PDF: it is probably scanned pages (pictures), which can not be read as text.');
+          return;
+        }
+      } else {
+        content = await file.text();
+      }
+    } catch (e) {
+      this.error.set(`This file could not be read: ${(e as Error).message}`);
+      return;
+    } finally {
+      this.reading.set('');
+    }
+    // A whole journal is no song: only the personal journal can hold it.
+    if (content.length > SONG_MAX) this.journal.set(true);
     const guess = guessFromFile(file.name, content);
     this.fileName.set(file.name);
     this.form.update((f) => ({
@@ -102,7 +133,7 @@ export class LyricsAddPage {
     this.error.set('');
     this.conflict.set('');
     try {
-      this.saved.set(await this.lyrics.add({ ...this.form(), overwrite }));
+      this.saved.set(await this.lyrics.add({ ...this.form(), journal: this.journal(), overwrite }));
     } catch (e) {
       if (e instanceof LyricsError && e.status === 409) this.conflict.set(e.message);
       else this.error.set((e as Error).message);

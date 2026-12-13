@@ -1,0 +1,199 @@
+:host {
+  display: grid;
+  gap: 14px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.card {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.what {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 1.15rem;
+  color: var(--text);
+  resize: vertical;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.action {
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.action.secondary {
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+textarea:focus,
+.action:focus-visible,
+.example:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small {
+  margin: 4px 0 8px;
+  font-size: 0.82rem;
+}
+
+.notice {
+  margin: 8px 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.notice.error {
+  color: var(--danger);
+}
+
+.candidates {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.rank {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  align-self: center;
+}
+
+.rhyme {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.examples {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.example:hover {
+  background: var(--hover);
+}
+
+.excerpt {
+  display: grid;
+  gap: 1px;
+  margin-top: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-strong);
+}
+
+.line {
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.line.current {
+  color: var(--text);
+  font-weight: 500;
+}
+
+mark {
+  color: var(--text);
+  background: var(--accent-bg);
+  border-radius: 3px;
+}
+
+/* What the example rhymed with in its song: underlined, so it never reads as a second answer. */
+mark.partner {
+  background: none;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 3px;
+}
+
+.legend {
+  margin: 0 4px;
+}
+
+.by {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.more {
+  justify-self: center;
+}

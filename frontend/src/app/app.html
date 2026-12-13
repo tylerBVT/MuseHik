@@ -53,10 +53,19 @@
         <app-playlist-editor />
       }
       @case ('lyrics') {
-        <app-lyrics-page [id]="lyricsId()" />
+        <app-lyrics-page [id]="lyricsId()" [line]="lyricsLine()" />
       }
       @case ('lyrics-add') {
         <app-lyrics-add-page />
+      }
+      @case ('lyrics-analysis') {
+        <app-lyrics-analysis />
+      }
+      @case ('rhyme-finder') {
+        <app-rhyme-finder />
+      }
+      @case ('lyrics-ask') {
+        <app-lyrics-ask />
       }
       @case ('edit') {
         <app-playlist-editor [id]="playlistId()" />

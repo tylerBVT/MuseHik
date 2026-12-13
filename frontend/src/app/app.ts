@@ -17,12 +17,15 @@ import { CloudSavePage } from './features/cloud/cloud-save-page';
 import { UpdateBanner } from './shared/update-banner';
 import { LyricsPage } from './features/lyrics/lyrics-page';
 import { LyricsAddPage } from './features/lyrics/lyrics-add-page';
+import { LyricsAnalysis } from './features/lyrics/lyrics-analysis';
+import { RhymeFinder } from './features/lyrics/rhyme-finder';
+import { LyricsAsk } from './features/lyrics/lyrics-ask';
 import { AppSettingsService } from './core/app-settings.service';
 import { hasServer } from './core/platform';
 import { handleBackButton } from './core/back-button';
 
 @Component({
-  imports: [Home, TracksPage, DownloadPage, SeparatorPage, PlaylistPage, PlaylistEditor, Settings, PlayerBar, CloudPage, CloudUploadPage, CloudSavePage, UpdateBanner, LyricsPage, LyricsAddPage],
+  imports: [Home, TracksPage, DownloadPage, SeparatorPage, PlaylistPage, PlaylistEditor, Settings, PlayerBar, CloudPage, CloudUploadPage, CloudSavePage, UpdateBanner, LyricsPage, LyricsAddPage, LyricsAnalysis, RhymeFinder, LyricsAsk],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -36,7 +39,7 @@ export class App {
 
   /** False on the phone: the pages that need the laptop's tools (downloader, separator) are never shown there. */
   protected readonly hasServer = hasServer;
-  protected readonly serverOnly = new Set<View['page']>(['download', 'download-cloud', 'separate', 'lyrics', 'lyrics-add']);
+  protected readonly serverOnly = new Set<View['page']>(['download', 'download-cloud', 'separate', 'lyrics', 'lyrics-add', 'lyrics-analysis', 'rhyme-finder', 'lyrics-ask']);
 
   protected readonly page = computed(() => this.nav.view().page);
   /** The playlist being shown or edited, when the current page is about one. */
@@ -48,6 +51,11 @@ export class App {
   protected readonly lyricsId = computed(() => {
     const view = this.nav.view();
     return view.page === 'lyrics' ? view.id : undefined;
+  });
+  /** The line to mark in it (opened from a rhyme finder example). */
+  protected readonly lyricsLine = computed(() => {
+    const view = this.nav.view();
+    return view.page === 'lyrics' ? view.line : undefined;
   });
 
   constructor() {

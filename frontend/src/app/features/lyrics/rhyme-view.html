@@ -1,0 +1,98 @@
+<div class="controls">
+  <label>
+    Strength
+    <input type="range" min="0.2" max="1" step="0.01" [value]="threshold()" (input)="onThreshold($event)" aria-label="Minimum rhyme strength" />
+    <output>{{ threshold() | number: '1.2-2' }}</output>
+  </label>
+  <label>
+    Distance
+    <input type="range" min="0" [max]="maxDistance() + 1" step="1" [value]="distance()" (input)="onDistance($event)" aria-label="Maximum lines between the two sides" />
+    <output>{{ distanceLabel() }}</output>
+  </label>
+  <div class="types" role="group" aria-label="Rhyme types">
+    @for (t of types; track t.key) {
+      <label><input type="checkbox" [checked]="enabled().has(t.key)" (change)="toggleType(t.key)" /> {{ t.label }}</label>
+    }
+    <label><input type="checkbox" [checked]="phonetics()" (change)="phonetics.set(!phonetics())" /> Phonetics</label>
+  </div>
+</div>
+
+<div class="frame">
+<div class="body">
+  <div class="text" (mouseleave)="tip.set(null)">
+    @for (line of lines(); track $index) {
+      <div class="line">
+        @for (seg of line.segments; track $index) {
+          <span
+            [class.rhyme]="seg.rhymes.length"
+            [class.lit]="isLit(seg.rhymes)"
+            [class.unsure]="seg.unsure"
+            [style.background]="background(seg.rhymes)"
+            [style.border-bottom]="underline(seg.rhymes, seg.solid)"
+            (mouseenter)="showTip(seg.rhymes, $event)"
+            >{{ seg.text }}</span
+          >
+        }
+      </div>
+      @if (phonetics() && line.ipa) {
+        <div class="ipa" [class.review]="line.review">
+          /{{ line.ipa }}/
+          @if (line.review) {
+            <span>⚠ joined with the next line (broken line?)</span>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <aside>
+    <section>
+      <h3>Measures</h3>
+      <dl>
+        <dt>Rhymes shown</dt>
+        <dd>{{ measures().count }}</dd>
+        <dt>Density</dt>
+        <dd>{{ measures().density | percent }} of syllables</dd>
+        <dt>Mean length</dt>
+        <dd>{{ measures().meanLength | number: '1.2-2' }} syll.</dd>
+        <dt>Internal</dt>
+        <dd>{{ measures().internalShare | percent }}</dd>
+        <dt>End rhymes</dt>
+        <dd>{{ measures().finals }}: {{ measures().rich }} rich, {{ measures().sufficient }} sufficient, {{ measures().poor }} poor</dd>
+      </dl>
+    </section>
+    <section>
+      <h3>Sound families</h3>
+      <div class="legend">
+        @for (f of legend(); track f.index) {
+          <button type="button" class="fam" [class.on]="family() === f.index" (click)="toggleFamily(f.index)"
+            [title]="family() === f.index ? 'Show all families' : 'Show only this family'">
+            <i [style.background]="f.couleur"></i>{{ f.label }} <small>{{ f.n }}</small>
+          </button>
+        } @empty {
+          <p class="muted small">No rhyme at this strength.</p>
+        }
+      </div>
+    </section>
+  </aside>
+</div>
+</div>
+
+@if (tip(); as t) {
+  <div class="tip" role="tooltip" [class.above]="t.above" [style.left.px]="t.left" [style.top.px]="t.top">
+    @for (r of t.rhymes; track r.id) {
+      <div class="detail">
+        <b [style.color]="colour(r)">{{ r.t === 'multi' ? 'multisyllabic' : r.t === 'identite' ? 'same word' : r.t }}</b>
+        · {{ r.p === 'finale' ? 'end of line' : r.p === 'interne' ? 'internal' : 'mixed' }} · strength {{ r.s | number: '1.2-2' }}
+        <div>« {{ side(r, 'a') }} » / « {{ side(r, 'b') }} »</div>
+        <div class="muted">/{{ r.ia }}/ — /{{ r.ib }}/</div>
+        <div class="muted small">
+          {{ r.n }} syllable{{ r.n > 1 ? 's' : '' }} · richness {{ r.r }} · {{ r.d === 0 ? 'same line' : r.d === 1 ? 'next line' : r.d + ' lines apart' }}
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<p class="muted small foot">Solid underline = end of line · dotted = internal · colour = sound family · intensity = strength.
+  Settings: entrepot-rimes/config (config {{ data().config_hash }}).</p>

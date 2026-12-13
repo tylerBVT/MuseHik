@@ -91,6 +91,39 @@
         </span>
         <span class="name">Add lyrics</span>
       </button>
+
+      <button type="button" class="tile" (click)="nav.go({ page: 'lyrics-analysis' })">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+            <path d="M5 21h2V10H5zm6 0h2V3h-2zm6 0h2v-7h-2z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="name">Lyrics analysis</span>
+      </button>
+
+      <button type="button" class="tile" (click)="nav.go({ page: 'rhyme-finder' })">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+            <path
+              d="M9.5 3a6.5 6.5 0 0 1 5.18 10.43l5.45 5.45-1.42 1.42-5.45-5.45A6.5 6.5 0 1 1 9.5 3zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM7 8h5v1.5H7zm0 2.5h3.5V12H7z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+        <span class="name">Rhyme finder</span>
+      </button>
+
+      <button type="button" class="tile" (click)="nav.go({ page: 'lyrics-ask' })">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+            <path
+              d="M4 4h16v11H7.17L4 18.17zm2 2v7.34L6.34 13H18V6zm2 2h8v1.5H8zm0 2.5h5V12H8zM15.5 16l1.25 2.75L19.5 20l-2.75 1.25L15.5 24l-1.25-2.75L11.5 20l2.75-1.25z"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+        <span class="name">Ask the lyrics</span>
+      </button>
     }
 
     <button type="button" class="tile" (click)="nav.go({ page: 'cloud-upload' })">
