@@ -1,0 +1,7 @@
+# TES corrections de prononciation. Une ligne = un mot, puis sa phonétique en IPA.
+# Elles passent avant tout le reste (dictionnaire, espeak). Ajoute ici les mots que `rimes incertains` te signale.
+# Exemple :
+tess	tɛs
+wesh	wɛʃ
+oseille	ozɛj
+zehef	zəɛf

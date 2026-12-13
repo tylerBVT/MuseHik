@@ -1,0 +1,142 @@
+# Entrepôt de rimes : TOUS les réglages du détecteur.
+# Modifie une valeur, relance `uv run rimes html --eval`, compare à l'oreille.
+# Essai rapide sans toucher au fichier : `uv run rimes html --eval --set detection.fenetre_vers=4`
+# Chaque analyse garde l'empreinte de cette config : `rimes eval` compare deux réglages.
+
+[chemins]
+vault = "C:/Users/tyler/Documents/textsDataBase"   # tes textes (jamais modifiés)
+base = "rimes.db"                                   # résultats (relatif au projet)
+sortie_html = "out"
+espeak = "C:/Program Files/eSpeak NG/espeak-ng.exe"
+
+[phonetique]
+e_muet_final = "muet"        # muet | prononce   (prononce = « déprime » se dit dé-pri-meu, style marseillais / poésie)
+e_muet_interne = "muet"      # muet | prononce   (muet = « samedi » se dit sam'di ; les petits mots le/de/je gardent leur voyelle)
+liaisons = "obligatoires"    # aucune | obligatoires
+confiance_lexique = 1.0
+confiance_anglicisme = 0.9
+confiance_espeak = 0.6
+confiance_chiffres = 0.9
+# Voyelles que le rap confond : comptent (presque) comme le même son.
+voyelles_equivalentes = [["e", "ɛ"], ["o", "ɔ"], ["ø", "œ", "ə"], ["ɛ̃", "œ̃"]]
+similarite_equivalentes = 0.95
+
+[liaisons_obligatoires]
+# mot qui déclenche -> consonne ajoutée devant le mot suivant s'il commence par une voyelle
+les = "z"
+des = "z"
+ces = "z"
+mes = "z"
+tes = "z"
+ses = "z"
+nos = "z"
+vos = "z"
+leurs = "z"
+aux = "z"
+nous = "z"
+vous = "z"
+ils = "z"
+elles = "z"
+un = "n"
+on = "n"
+en = "n"
+mon = "n"
+ton = "n"
+son = "n"
+
+[clitiques]
+# j'suis, l'sommeil, qu'il… : la consonne s'accroche au mot suivant
+j = "ʒ"
+l = "l"
+d = "d"
+m = "m"
+t = "t"
+s = "s"
+n = "n"
+c = "s"
+qu = "k"
+jusqu = "ʒysk"
+lorsqu = "lɔʁsk"
+puisqu = "pɥisk"
+quoiqu = "kwak"
+
+[decoupage]
+fusion_vers_coupes = true          # recolle « …subir stupide » + « vie dure… » en un seul vers
+fusion_max_part_minuscules = 0.3   # si plus de 30 % des lignes du texte commencent en minuscule, c'est le style du texte : on ne fusionne pas
+taille_couplet_max = 40            # au-delà, un bloc sans ligne vide est recoupé…
+taille_couplet_secours = 16        # …en tranches de 16 vers
+ignorer_backs = true               # les (backs) entre parenthèses ne riment pas
+
+[detection]
+fenetre_vers = 0                   # 0 = aucune limite : la ligne 1 peut rimer avec la ligne 52
+comparer_copies = false            # ne jamais comparer une ligne de refrain à sa propre copie
+similarite_voyelle_min = 0.8       # deux voyelles « matchent » au-dessus de ce seuil
+multi_max_syllabes = 8
+mono_interne_min_phonemes = 2      # rime interne d'une seule syllabe : au moins 2 phonèmes identiques (évite « é / é » partout)
+consonance_min_consonnes = 2       # amar / amour : m et ʁ
+consonance_interne_min_consonnes = 2   # à l'intérieur du vers aussi : « rouge / rage » (ʁ_ʒ)
+force_min_stockee = 0.4            # en dessous, on ne garde même pas la rime
+fin_sur_mot_outil = false          # une rime peut-elle se terminer sur « les », « est », « de »… ? (non : l'accent tombe sur les vrais mots)
+fin_sur_mot_outil_multi_min = 3    # ... sauf pour une multi d'au moins 3 syllabes : « d'un nudiste / des instrus qui » (0 = jamais)
+fin_sur_e_muet = false             # une rime peut-elle se terminer sur un e muet (« le », « que ») ?
+# Mots trop petits pour porter seuls une rime interne (ils restent utilisables dans une multi ou en fin de vers)
+mots_outils = ["le", "la", "les", "de", "des", "du", "un", "une", "et", "à", "a", "au", "aux", "en", "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "me", "te", "se", "ce", "ne", "que", "qui", "y", "ma", "ta", "sa", "mon", "ton", "son", "mes", "tes", "ses", "est", "es", "pas", "par", "pour", "sur", "dans", "ou", "où", "si", "lui", "leur", "plus", "c'est", "j'", "l'", "d'", "qu'"]
+
+[score]
+# Force d'une rime = moyenne pondérée de ces critères (entre 0 et 1). La distance n'en fait pas partie.
+voyelle = 0.30       # les voyelles se ressemblent
+coda = 0.25          # les consonnes après la DERNIÈRE voyelle se ressemblent (c'est ça, « la rime » en français)
+attaque = 0.05       # les consonnes avant la voyelle se ressemblent
+longueur = 0.25      # nombre de syllabes qui riment
+rarete = 0.15        # un son rare compte plus qu'un son banal
+durete_coda = 2.0    # >1 = une fin de syllabe à moitié pareille compte beaucoup moins (plaines / western)
+longueur_pleine = 4  # à partir de 4 syllabes, le bonus de longueur est maximal
+rarete_reference = 0.0005   # probabilité d'un son jugé « très rare » (bonus de rareté maximal)
+durete_voyelles = 2.0       # >1 = deux voyelles différentes sont jugées plus éloignées
+durete_consonnes = 1.5
+coda_vide_contre_pleine = 0.4    # « ami » contre « amir » : une coda vide face à une coda pleine
+multi_coda_differente = 0.85     # multi dont la dernière coda ne correspond pas : force × 0.85
+consonance_facteur = 0.85
+identite_facteur = 0.6           # même mot répété (toujours / toujours) : rime faible, affichée en gris (cachée au seuil par défaut, visible en baissant le curseur)
+bonus_fusion = 0.5               # deux bouts qui riment côte à côte = une rime plus riche (18ème bombe / tiennent bon) : force = meilleur bout + 0,5 × (ce qui manque) × deuxième bout
+poids_confiance = 0.4            # phonétique incertaine : force × (1 − 0.4 × incertitude)
+
+[traits]
+# Traits articulatoires (PanPhon, config/traits.csv) utilisés pour comparer deux sons
+voyelles = ["hi", "lo", "back", "round", "nas", "tense"]
+consonnes = ["son", "cont", "delrel", "lat", "nas", "strid", "voi", "ant", "cor", "distr", "lab", "hi", "lo", "back"]
+
+[richesse]
+# Nombre de phonèmes identiques à partir de la fin
+pauvre = 1
+suffisante = 2
+riche = 3
+
+[affichage]
+seuil_defaut = 0.6
+# Le détecteur trouve les rimes à TOUTE distance (tout est stocké). Ceci règle seulement la position de départ du
+# curseur « distance » dans la page : à toute distance, les multis de 3 syllabes arrivent surtout par hasard
+# (~1 500 coïncidences dans « Demain, c'est loin »). 0 = tout afficher.
+distance_max_defaut = 4
+# Couleurs des familles de sons, de la plus fréquente à la moins fréquente
+palette = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6", "#bfef45", "#9a6324", "#469990", "#dcbeff", "#ffe119"]
+couleur_identite = "#9e9e9e"
+
+[recherche]
+# rimes son "hameur" : tous les vers indexés dont la fin rime avec ce son
+force_min = 0.55                 # en dessous, le vers n'est pas proposé
+palier = 0.05                    # à force égale (par tranches de 0,05), les artistes passent chacun leur tour
+limite = 60                      # résultats affichés
+finder_lignes = 600              # Rime finder : vers examinés avant de les regrouper par rime
+finder_force_min = 0.5           # Rime finder : force minimale d'un candidat
+contexte_avant = 2               # Rime finder : vers montrés avant chaque exemple
+contexte_apres = 1               # ... et après (l'extrait s'agrandit pour montrer le vers avec lequel il rimait)
+contexte_max = 6                 # ... mais jamais au-delà de 6 vers de part et d'autre
+
+[stats]
+textes_min = 5                   # un artiste avec moins de textes n'apparaît pas dans le classement (trop de hasard)
+multi_longue_min = 4             # une multisyllabique « longue » compte au moins 4 syllabes
+
+[base]
+# Ce qui est écrit dans rimes.db (le détecteur, lui, trouve tout, et le surligneur montre tout)
+distance_max_stockee = 8         # rimes à plus de 8 vers d'écart : non écrites dans la base (0 = toutes, ~2 Go pour le corpus)
