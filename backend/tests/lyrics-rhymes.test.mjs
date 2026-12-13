@@ -1,11 +1,12 @@
-// "Detect rhymes": GET /api/lyrics/songs/:id/rhymes runs the rhyme detector (entrepot-rimes) on an archived text.
+// "Detect rhymes": GET /api/lyrics/songs/:id/rhymes runs the rhyme detector (rhymes/) on an archived text.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const realDetector = process.env.RIMES_DIR || join(homedir(), 'Documents', 'entrepot-rimes');
+const realDetector = process.env.RIMES_DIR || fileURLToPath(new URL('../../rhymes', import.meta.url));
 const installed = existsSync(join(realDetector, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'));
 
 const tmp = mkdtempSync(join(tmpdir(), 'musehik-lyrics-rhymes-'));

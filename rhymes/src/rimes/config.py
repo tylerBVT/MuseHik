@@ -61,6 +61,9 @@ def load(overrides=(), config_dir: Path = CONFIG_DIR) -> dict:
     cfg = tomllib.loads((config_dir / "config.toml").read_text("utf-8"))
     if os.environ.get("RIMES_BASE"):  # tests point the results database elsewhere
         cfg["chemins"]["base"] = os.environ["RIMES_BASE"]
+    if os.environ.get("RIMES_DONNEES"):
+        cfg["chemins"]["donnees"] = os.environ["RIMES_DONNEES"]
+    cfg["chemins"]["vault"] = str(Path(cfg["chemins"]["vault"]).expanduser())
     for o in overrides:
         apply_override(cfg, o)
     cfg["_listes"] = {
@@ -95,6 +98,12 @@ def public(cfg: dict) -> dict:
     return {k: v for k, v in cfg.items() if not k.startswith("_")}
 
 
-def resolve_path(p: str) -> Path:
-    path = Path(p)
-    return path if path.is_absolute() else ROOT / path
+def data_dir(cfg: dict) -> Path:
+    """Where the generated / downloaded data lives (rimes.db, Lexique, HTML pages): outside the app, next to the texts."""
+    return Path(cfg["chemins"]["donnees"]).expanduser()
+
+
+def resolve_path(p: str, cfg: dict) -> Path:
+    """A [chemins] path: absolute (or ~), else relative to the data folder."""
+    path = Path(p).expanduser()
+    return path if path.is_absolute() else data_dir(cfg) / path

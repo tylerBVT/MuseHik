@@ -1,13 +1,14 @@
 # Entrepôt de rimes
 
-Détecteur de rimes pour le rap français. Il lit tes textes dans `textsDataBase` sans jamais les modifier et range ses résultats dans `rimes.db`.
+Détecteur de rimes pour le rap français. Il vit dans `MuseHik/rhymes/` (le code et les réglages). Il lit tes textes dans `Documents\textsDataBase` sans jamais les modifier.
+Tout ce qu'il télécharge ou calcule (`rimes.db`, Lexique, les pages HTML) est rangé **hors de l'app**, dans `Documents\textsDataBase\rimes\` (`[chemins] donnees` dans `config/config.toml`).
 Le plan est dans `PLAN.md`, et le journal des règles (ce que fait le détecteur, et pourquoi) dans `REGLES.md`.
 
 ## Commandes (depuis ce dossier)
 
 | Commande | Ce que ça fait |
 |---|---|
-| `uv run rimes html --eval` | analyse les 6 textes de référence et écrit le surligneur dans `out/` (ouvre `out/index.html`) |
+| `uv run rimes html --eval` | analyse les 6 textes de référence et écrit le surligneur dans `textsDataBase\rimes\html\` (ouvre `index.html`) |
 | `uv run rimes html <id> <id>…` | pareil pour d'autres textes |
 | `uv run rimes cherche "oxmo"` | retrouve l'id d'un texte par titre ou artiste |
 | `uv run rimes incertains --eval` | les mots dont la prononciation est devinée, les plus fréquents d'abord |
@@ -31,7 +32,7 @@ Un changement de réglage ou de code de détection relance automatiquement l'ana
 Après un tel changement, relance `uv run rimes indexer` pour que la recherche par son et les stats le prennent en compte.
 Les sections `[recherche]` et `[stats]` se règlent sans rien relancer.
 
-## L'index (dans `rimes.db`)
+## L'index (dans `textsDataBase\rimes\rimes.db`)
 
 - table `fin` : un vers par ligne, sa fin phonétique (6 dernières syllabes), la plus longue rime de fin trouvée dessus, sa place dans le couplet ;
 - table `rhyme` : les rimes à 8 vers d'écart au plus (`base.distance_max_stockee`). Les rimes plus lointaines sont trouvées et affichées dans le surligneur, mais pas écrites dans la base (ce serait ~2 Go, surtout des coïncidences).
@@ -43,13 +44,13 @@ Un texte déjà analysé affiche ses rimes dès qu'on l'ouvre (après « Hide rh
 Tuile **Lyrics analysis** sur l'accueil : combien de textes sont analysés et le bouton **Analyse every text** (le même travail que `rimes indexer`), deux artistes comparés côte à côte, et le tableau de tous les artistes (clic sur une colonne pour trier).
 Tuile **Rhyme finder** : écris une phrase (Entrée), les 5 meilleures rimes du corpus pour sa fin, chacune avec des vers d'exemple ; clic sur un exemple = le texte ouvert sur ce vers.
 Page *Lyrics* → bouton **Rhymes** à côté de la recherche → tape un son (« hameur ») : les vers de tous les textes indexés qui riment avec, clique pour ouvrir le texte sur ce vers. MuseHik appelle ce dossier (`uv run` n'est pas nécessaire, il utilise `.venv`).
-Si tu déplaces ce dossier, indique le nouveau chemin à MuseHik avec `"rimesDir"` dans `MuseHik/backend/config.json`.
+MuseHik le trouve tout seul dans `rhymes/` (sinon `"rimesDir"` dans `MuseHik/backend/config.json`).
 
 ## Installé une fois
 
 - espeak-ng (`winget install eSpeak-NG.eSpeak-NG`)
-- Lexique 3.83 dans `data/Lexique383.tsv` (lexique.org)
-- `uv sync`
+- Lexique 3.83 dans `Documents\textsDataBase\rimes\Lexique383.tsv` (lexique.org)
+- `uv sync` (dans `MuseHik/rhymes`)
 
 ## Journal perso (MuseHik)
 

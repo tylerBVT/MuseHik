@@ -1,7 +1,8 @@
 .venv/
 __pycache__/
 *.pyc
-# downloaded / generated: re-created by the tools
+.pytest_cache/
+# the data lives outside the app (config.toml [chemins] donnees); these only guard against old layouts
 data/
 rimes.db
 out/

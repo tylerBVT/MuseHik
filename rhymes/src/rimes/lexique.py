@@ -1,4 +1,4 @@
-"""Lexique 3.83 (data/Lexique383.tsv): word -> pronunciation, plus how common each rhyme sound is in French."""
+"""Lexique 3.83 (Lexique383.tsv, in the data folder: config.toml [chemins] lexique): word -> pronunciation, plus how common each rhyme sound is in French."""
 
 import csv
 import math
@@ -7,11 +7,8 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from .config import ROOT
 from .syllables import syllabify
 
-TSV = ROOT / "data" / "Lexique383.tsv"
-CACHE = ROOT / "data" / "lexique.cache.pkl"
 CACHE_VERSION = 2
 
 # Lexique's phonetic alphabet -> IPA
@@ -27,7 +24,7 @@ def sans_accents(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.category(c).startswith("M"))
 
 
-def _build():
+def _build(TSV: Path):
     by_word: dict[str, dict[tuple, float]] = defaultdict(lambda: defaultdict(float))
     for row in csv.DictReader(TSV.open(encoding="utf-8"), delimiter="\t"):
         freq = float(row["freqfilms2"] or 0) + float(row["freqlivres"] or 0) * 0.2 + 0.01
@@ -63,7 +60,9 @@ def _build():
 
 
 class Lexique:
-    def __init__(self):
+    def __init__(self, tsv: Path):
+        TSV = Path(tsv)
+        CACHE = TSV.with_name("lexique.cache.pkl")
         if not TSV.exists():
             raise FileNotFoundError(f"Lexique is missing: {TSV} (download Lexique383.tsv from lexique.org)")
         data = None
@@ -75,7 +74,7 @@ class Lexique:
             except Exception:
                 data = None
         if data is None:
-            data = _build()
+            data = _build(TSV)
             CACHE.write_bytes(pickle.dumps(data, protocol=pickle.HIGHEST_PROTOCOL))
         self.words = data["words"]
         self.deaccented = data["deaccented"]

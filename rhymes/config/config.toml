@@ -4,9 +4,11 @@
 # Chaque analyse garde l'empreinte de cette config : `rimes eval` compare deux réglages.
 
 [chemins]
-vault = "C:/Users/tyler/Documents/textsDataBase"   # tes textes (jamais modifiés)
-base = "rimes.db"                                   # résultats (relatif au projet)
-sortie_html = "out"
+vault = "~/Documents/textsDataBase"                # tes textes (jamais modifiés)
+donnees = "~/Documents/textsDataBase/rimes"         # tout ce que le détecteur télécharge ou calcule, hors de l'app
+base = "rimes.db"                                   # résultats (relatif à donnees)
+lexique = "Lexique383.tsv"                          # à télécharger sur lexique.org (relatif à donnees)
+sortie_html = "html"                                # (relatif à donnees)
 espeak = "C:/Program Files/eSpeak NG/espeak-ng.exe"
 
 [phonetique]

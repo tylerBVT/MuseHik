@@ -21,7 +21,7 @@ flowchart LR
   subgraph Query["Query (FastAPI :8765)"]
     Q[Question] --> P[Query parsing<br/>'rhymes with X' -> rhyme filter]
     P --> E[Embed the question<br/>BGE-M3]
-    P -. rhyme sound .-> R[Rhyme detector<br/>entrepot-rimes<br/>lines ending on that sound]
+    P -. rhyme sound .-> R[Rhyme detector<br/>rhymes/<br/>lines ending on that sound]
     R -. allowed chunk ends .-> F
     E --> F[Top-k search in Chroma<br/>+ artist / rhyme filters]
     D --- F
@@ -41,7 +41,7 @@ flowchart LR
 | Embed | `embeddings.py` | `sentence-transformers` with `BAAI/bge-m3`, fp16 on CUDA, normalised vectors. |
 | Store | `vectordb.py` | Chroma `PersistentClient` in `%LOCALAPPDATA%\MuseHik\rag\chroma`, cosine distance. Each chunk carries `text_hash`, so a re-run only embeds texts that are new or changed and removes deleted ones. |
 | Retrieve | `retrieval.py` | Embeds the question and takes the top-k. Optional filters: **artist** (Chroma metadata filter) and **rhyme**. |
-| Rhyme filter | `rhymes.py` | Reuses the existing rhyme detector (`entrepot-rimes`, `rimes son <sound> --json`). It returns every line of the corpus that ends on that sound. Chroma then searches only the chunks whose **last line** is one of them. This is a pre-filter, so it can't empty the top-k. A phrase like "...that rhymes with 'X'" or "...qui rime avec X" in the question is turned into this filter automatically. |
+| Rhyme filter | `rhymes.py` | Reuses the existing rhyme detector (`rhymes/` in this repo, `rimes son <sound> --json`). It returns every line of the corpus that ends on that sound. Chroma then searches only the chunks whose **last line** is one of them. This is a pre-filter, so it can't empty the top-k. A phrase like "...that rhymes with 'X'" or "...qui rime avec X" in the question is turned into this filter automatically. |
 | Generate | `generation.py` | Calls Ollama `/api/chat` at temperature 0.2. The system prompt says: use only the numbered passages, cite them as `[n] Artiste — Titre`, and say so when nothing fits. |
 | Serve | `api.py` | FastAPI: `POST /search`, `POST /ask`, `GET /health`. OpenAPI docs at `/docs`. |
 | Evaluate | `evaluate.py` | Reports hit@5, hit@1 and MRR@5 on `eval/queries.jsonl` (20 hand-checked queries) and appends each run to `eval/results.jsonl`. |
@@ -55,7 +55,7 @@ Why these choices:
 ## Run it
 
 Needed once: [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com), and the rhyme detector set up in
-`~/Documents/entrepot-rimes` (only for the rhyme filter).
+`rhymes/` in this repo, with its `.venv` (only for the rhyme filter).
 
 ```powershell
 cd MuseHik\rag
@@ -82,7 +82,7 @@ curl.exe -s localhost:8765/ask -H "Content-Type: application/json" -d '{\"query\
 | `RAG_EMBED_MODEL` | `BAAI/bge-m3` |
 | `RAG_CHUNK_MIN_LINES` / `RAG_CHUNK_MAX_LINES` | `4` / `8` |
 | `RAG_VAULT_DIR` | the archive set in MuseHik, else `~/Documents/textsDataBase` |
-| `RAG_RIMES_DIR` | `~/Documents/entrepot-rimes` |
+| `RAG_RIMES_DIR` | `<MuseHik>/rhymes` |
 | `RAG_DATA_DIR` | `%LOCALAPPDATA%\MuseHik\rag` (Chroma + nothing else) |
 | `RAG_OLLAMA_URL` | `http://127.0.0.1:11434` |
 | `RAG_LANGUAGES` | `[]` = all; `["fr"]` = French only |

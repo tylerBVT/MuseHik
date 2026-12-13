@@ -108,7 +108,7 @@
           }
         </p>
         @if (!found.resultats.length) {
-          <p class="notice">No indexed line rhymes with it. (Run “uv run rimes indexer” in entrepot-rimes to index every text.)</p>
+          <p class="notice">No indexed line rhymes with it. (Run “uv run rimes indexer” in MuseHik/rhymes to index every text.)</p>
         }
         <ul class="list hits">
           @for (h of found.resultats; track h.text_id + h.vers_idx) {

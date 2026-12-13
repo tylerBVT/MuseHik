@@ -86,7 +86,7 @@ def _slug(s: str) -> str:
 
 
 def write_pages(payloads: list[dict], texts: dict[str, str], cfg: dict) -> Path:
-    out = resolve_path(cfg["chemins"]["sortie_html"])
+    out = resolve_path(cfg["chemins"]["sortie_html"], cfg)
     out.mkdir(parents=True, exist_ok=True)
     css = (WEB / "surligneur.css").read_text("utf-8")
     js = (WEB / "surligneur.js").read_text("utf-8")

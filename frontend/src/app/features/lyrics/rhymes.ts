@@ -1,4 +1,4 @@
-// The rhyme detector's answer (GET /api/lyrics/songs/:id/rhymes, from entrepot-rimes) and how to paint it on the text.
+// The rhyme detector's answer (GET /api/lyrics/songs/:id/rhymes, from rhymes/) and how to paint it on the text.
 // Positions are UTF-16 offsets into lyrics_plain, so they index JavaScript strings directly.
 
 export type RhymeType = 'exacte' | 'assonance' | 'consonance' | 'multi' | 'identite';

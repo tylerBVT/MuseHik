@@ -29,7 +29,7 @@ FIN_SYLLABES = 6  # syllables kept per line ending in the index
 def code_version() -> str:
     h = hashlib.sha256()
     for name in ANALYSE_FILES:
-        h.update((PACKAGE / name).read_bytes())
+        h.update((PACKAGE / name).read_bytes().replace(b"\r\n", b"\n"))  # same stamp whatever git does to line endings
     return h.hexdigest()[:10]
 
 
@@ -46,7 +46,9 @@ class Resultat:
 class Moteur:
     def __init__(self, cfg: dict):
         self.cfg = cfg
-        self.db = connect(resolve_path(cfg["chemins"]["base"]))
+        base = resolve_path(cfg["chemins"]["base"], cfg)
+        base.parent.mkdir(parents=True, exist_ok=True)
+        self.db = connect(base)
         self._corpus = None
         self._lex = None
         self.sons = Sons(cfg)
@@ -63,7 +65,7 @@ class Moteur:
     @property
     def lex(self) -> Lexique:
         if self._lex is None:
-            self._lex = Lexique()
+            self._lex = Lexique(resolve_path(self.cfg["chemins"]["lexique"], self.cfg))
         return self._lex
 
     @property

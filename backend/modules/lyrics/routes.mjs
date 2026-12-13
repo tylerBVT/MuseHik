@@ -15,7 +15,7 @@
 //   GET  /api/lyrics/search?q=...                    full-text search in the archived lyrics
 //   GET  /api/lyrics/songs                           every archived text, sorted by title (the "Lyrics" page)
 //   GET  /api/lyrics/songs/:id                       one archived text (JSON)
-//   GET  /api/lyrics/songs/:id/rhymes[?ifAnalysed=1] its rhymes, from the rhyme detector (entrepot-rimes, see rhymes.mjs);
+//   GET  /api/lyrics/songs/:id/rhymes[?ifAnalysed=1] its rhymes, from the rhyme detector (rhymes/, see rhymes.mjs);
 //                                                    ifAnalysed: null for a text never analysed (nothing computed)
 //   GET  /api/lyrics/rhymes?q=hameur                 lines of every indexed text whose ending rhymes with that sound
 //   GET  /api/lyrics/rhymes/find?q=...&n=5           rhyme finder: the best different rhymes for the end of a line

@@ -1,4 +1,5 @@
-// The rhyme detector, a separate Python project (entrepot-rimes, outside MuseHik). Its settings live in <rimesDir>/config/.
+// The rhyme detector, a Python project in rhymes/ (its own .venv). Its settings live in rhymes/config/; its data
+// (rimes.db, Lexique, HTML pages) lives outside the app, in ~/Documents/textsDataBase/rimes (config.toml [chemins]).
 // - "Detect rhymes" on a text: `python -m rimes json <id>` (cached, so the second click is instant). With
 //   `--si-analyse` it answers only for a text already analysed (exit code 3 otherwise): opening such a text shows its
 //   rhymes at once.
@@ -8,7 +9,7 @@
 // - The "Lyrics analysis" page: `rimes etat --json` (how much is analysed) and `rimes stats --json` (per artist).
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { config, lyricsVault } from '../../core/config.mjs';
 
@@ -21,8 +22,8 @@ export class RhymeError extends Error {
   }
 }
 
-/** Where the rhyme detector lives. Priority: RIMES_DIR env > config.json "rimesDir" > ~/Documents/entrepot-rimes */
-export const rimesDir = () => process.env.RIMES_DIR || config.rimesDir || join(homedir(), 'Documents', 'entrepot-rimes');
+/** Where the rhyme detector lives. Priority: RIMES_DIR env > config.json "rimesDir" > <MuseHik>/rhymes */
+export const rimesDir = () => process.env.RIMES_DIR || config.rimesDir || fileURLToPath(new URL('../../../rhymes', import.meta.url));
 
 const detectorPython = dir =>
   process.platform === 'win32' ? join(dir, '.venv', 'Scripts', 'python.exe') : join(dir, '.venv', 'bin', 'python');

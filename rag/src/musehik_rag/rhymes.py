@@ -1,4 +1,4 @@
-"""Adapter to the existing rhyme detector (entrepot-rimes, a separate project), called through its CLI the same way the
+"""Adapter to the existing rhyme detector (rhymes/ in this repo), called through its CLI the same way the
 MuseHik backend does: `python -m rimes son <sound> --json` returns every indexed line whose ending rhymes with the
 sound. Each line is identified by '<text id>:<start char>', which is how chunks name their last line (Chunk.end_key).
 """

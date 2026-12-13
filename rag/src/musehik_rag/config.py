@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     # Sources (read-only)
     vault_dir: Path = _default_vault()
-    rimes_dir: Path = Path.home() / "Documents" / "entrepot-rimes"
+    rimes_dir: Path = Path(__file__).resolve().parents[3] / "rhymes"  # the rhyme detector, in this repo
     languages: list[str] = []  # empty = every language; e.g. RAG_LANGUAGES='["fr"]'
 
     # Chunking: stanzas, merged or split to stay within [chunk_min_lines, chunk_max_lines]
