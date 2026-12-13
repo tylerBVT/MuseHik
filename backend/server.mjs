@@ -4,6 +4,7 @@
 //   instrumentalSeparator: library song -> instrumental MP3 (Python + GPU job, one at a time)
 //   cloud:           upload songs to / play songs from the LWS hosting, through the music API (music-api/)
 //   lyrics:          library songs -> LRCLIB -> the lyrics archive (~/textvault, outside the project)
+//   rag:             "Ask the lyrics", a proxy to the Python RAG service (rag/)
 // Anything outside /api is the built Angular app (core/static.mjs).
 import http from 'node:http';
 import { existsSync } from 'node:fs';
@@ -22,6 +23,7 @@ import * as instrumentalSeparator from './modules/instrumentalSeparator/routes.m
 import * as cloud from './modules/cloud/routes.mjs';
 import * as app from './modules/app/routes.mjs';
 import * as lyrics from './modules/lyrics/routes.mjs';
+import * as rag from './modules/rag/routes.mjs';
 import { cancelAll as cancelLyrics } from './modules/lyrics/jobs.mjs';
 import { startPlaylistSync } from './modules/cloud/playlistSync.mjs';
 
@@ -30,7 +32,7 @@ const port = Number(process.env.PORT || 3000);
 const allowedOrigins = new Set([
   'http://localhost:4200', 'http://127.0.0.1:4200', `http://localhost:${port}`, `http://127.0.0.1:${port}`,
 ]);
-const modules = [app, musicDownloader, musicPlayer, instrumentalSeparator, cloud, lyrics];
+const modules = [app, musicDownloader, musicPlayer, instrumentalSeparator, cloud, lyrics, rag];
 
 export const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;

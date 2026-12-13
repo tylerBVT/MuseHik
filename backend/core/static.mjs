@@ -7,7 +7,7 @@ import { backendRoot } from './config.mjs';
 export const webRoot = process.env.MUSEHIK_WEB_ROOT || join(backendRoot, '..', 'frontend', 'dist', 'musehik-frontend', 'browser');
 
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.txt': 'text/plain',
   '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
 };

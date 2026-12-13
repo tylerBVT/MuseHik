@@ -1,3 +1,4 @@
 {
-  "musicDir": "C:\\path\\to\\your\\music\\folder"
+  "musicDir": "C:\\path\\to\\your\\music\\folder",
+  "journalPartLines": 120
 }

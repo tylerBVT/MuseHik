@@ -3,13 +3,17 @@ import { createReadStream } from 'node:fs';
 import { open, stat } from 'node:fs/promises';
 import { extname } from 'node:path';
 
-/** Reads a small JSON request body (throws above `limit` characters). */
+/** Reads a JSON request body (throws above `limit` bytes). Decoded once at the end: a big body arrives in chunks,
+ * and an accented letter cut between two chunks would be garbled if each chunk were decoded on its own. */
 export async function readJson(req, limit = 200000) {
-  let raw = '';
+  const chunks = [];
+  let size = 0;
   for await (const part of req) {
-    raw += part;
-    if (raw.length > limit) throw new Error('Request too large.');
+    size += part.length;
+    if (size > limit) throw new Error('Request too large.');
+    chunks.push(Buffer.isBuffer(part) ? part : Buffer.from(part));
   }
+  const raw = Buffer.concat(chunks).toString('utf8');
   return JSON.parse(raw || '{}');
 }
 

@@ -56,21 +56,24 @@ function index() {
   db.exec(SCHEMA);
   // genre: added with manual texts (Add lyrics). Older index files get the column.
   if (!db.prepare('PRAGMA table_info(songs)').all().some(c => c.name === 'genre')) db.exec("ALTER TABLE songs ADD COLUMN genre TEXT");
+  // journal: a personal text (Add lyrics > "Save in my personal journal"), left out of every analysis of the archive
+  // (rhyme index, sound search, rhyme finder, artist stats). The rhyme detector reads this column.
+  if (!db.prepare('PRAGMA table_info(songs)').all().some(c => c.name === 'journal')) db.exec("ALTER TABLE songs ADD COLUMN journal INTEGER NOT NULL DEFAULT 0");
   const q = {
     get: db.prepare('SELECT * FROM songs WHERE id = ?'),
     upsert: db.prepare(`
       INSERT INTO songs (id, title, artist, featuring, album, duration_sec, year, original_title, original_artist, status,
-        has_synced, language, source, source_id, match_method, match_score, json_path, fetched_at, error, genre)
+        has_synced, language, source, source_id, match_method, match_score, json_path, fetched_at, error, genre, journal)
       VALUES (@id, @title, @artist, @featuring, @album, @duration_sec, @year, @original_title, @original_artist, @status,
-        @has_synced, @language, @source, @source_id, @match_method, @match_score, @json_path, @fetched_at, @error, @genre)
+        @has_synced, @language, @source, @source_id, @match_method, @match_score, @json_path, @fetched_at, @error, @genre, @journal)
       ON CONFLICT(id) DO UPDATE SET title=@title, artist=@artist, featuring=@featuring, album=@album,
         duration_sec=@duration_sec, year=@year, original_title=@original_title, original_artist=@original_artist,
         status=@status, has_synced=@has_synced, language=@language, source=@source, source_id=@source_id,
-        match_method=@match_method, match_score=@match_score, json_path=@json_path, fetched_at=@fetched_at, error=@error, genre=@genre`),
+        match_method=@match_method, match_score=@match_score, json_path=@json_path, fetched_at=@fetched_at, error=@error, genre=@genre, journal=@journal`),
     ftsDelete: db.prepare('DELETE FROM lyrics_fts WHERE id = ?'),
     ftsInsert: db.prepare('INSERT INTO lyrics_fts (id, title, artist, lyrics) VALUES (?, ?, ?, ?)'),
     all: db.prepare('SELECT id, status, has_synced, fetched_at, source FROM songs'),
-    texts: db.prepare(`SELECT id, title, artist, featuring, album, year, genre, language, has_synced, source
+    texts: db.prepare(`SELECT id, title, artist, featuring, album, year, genre, language, has_synced, source, journal
       FROM songs WHERE status = 'found' ORDER BY title COLLATE NOCASE, artist COLLATE NOCASE`),
     counts: db.prepare('SELECT status, COUNT(*) AS n, SUM(has_synced) AS synced FROM songs GROUP BY status'),
     search: db.prepare(`
@@ -125,6 +128,7 @@ const rowOf = (record, status, jsonPath, error = null) => ({
   has_synced: record.lyrics_synced ? 1 : 0, language: record.language ?? null, source: record.source ?? null,
   source_id: record.source_id ?? null, match_method: record.match_method ?? null, match_score: record.match_score ?? null,
   json_path: jsonPath, fetched_at: record.fetched_at ?? new Date().toISOString(), error, genre: record.genre ?? null,
+  journal: record.journal ? 1 : 0,
 });
 
 function indexRecord({ q }, record, jsonPath) {
@@ -168,7 +172,7 @@ export function saveMiss(record, status, error = null) {
 
 /** Every archived text (songs with lyrics), sorted by title: what the "Lyrics" page lists. */
 export const listTexts = () => index().q.texts.all()
-  .map(r => ({ ...r, featuring: JSON.parse(r.featuring || '[]'), has_synced: Boolean(r.has_synced) }));
+  .map(r => ({ ...r, featuring: JSON.parse(r.featuring || '[]'), has_synced: Boolean(r.has_synced), journal: Boolean(r.journal) }));
 
 /** The archived JSON of a song, or null. */
 export async function readSong(id) {

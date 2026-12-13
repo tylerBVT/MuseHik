@@ -15,6 +15,14 @@
 //   GET  /api/lyrics/search?q=...                    full-text search in the archived lyrics
 //   GET  /api/lyrics/songs                           every archived text, sorted by title (the "Lyrics" page)
 //   GET  /api/lyrics/songs/:id                       one archived text (JSON)
+//   GET  /api/lyrics/songs/:id/rhymes[?ifAnalysed=1] its rhymes, from the rhyme detector (entrepot-rimes, see rhymes.mjs);
+//                                                    ifAnalysed: null for a text never analysed (nothing computed)
+//   GET  /api/lyrics/rhymes?q=hameur                 lines of every indexed text whose ending rhymes with that sound
+//   GET  /api/lyrics/rhymes/find?q=...&n=5           rhyme finder: the best different rhymes for the end of a line
+//   GET  /api/lyrics/analysis                        how many texts are analysed + the "Analyse every text" run
+//   POST /api/lyrics/analysis/run                    analyse every text not analysed yet (one run at a time)
+//   POST /api/lyrics/analysis/stop                   stop it (what is done stays done)
+//   GET  /api/lyrics/analysis/stats                  per-artist numbers (rich rhymes, multisyllabics...)
 //   POST /api/lyrics/songs {title, artist, lyrics, genre?, album?, year?, featuring?, language?, overwrite?}
 //                                                    add a text by hand (stored like an LRCLIB result; 409 if it exists)
 //   GET  /api/lyrics/vault                           archive folder + counts
@@ -27,6 +35,7 @@ import { getTrack } from '../../core/library.mjs';
 import { pickFolder } from '../../core/pickFolder.mjs';
 import { cancelJob, currentJob, getJob, libraryStatus, lookupOf, startJob } from './jobs.mjs';
 import { ManualError, addManual } from './manual.mjs';
+import { RhymeError, analysisState, artistStats, detectRhymes, findRhymes, searchRhymes, startIndexing, stopIndexing } from './rhymes.mjs';
 import { addArtist, artistQueue, clearFinished, removeArtist, stopArtists } from './artist-queue.mjs';
 import { discography, searchArtists } from './discography.mjs';
 import { closeIndex, entries, listTexts, readSong, rebuildIndex, searchLyrics, vaultInfo } from './vault.mjs';
@@ -103,9 +112,54 @@ export async function handle(req, { json }) {
   if (method === 'GET' && path === '/api/lyrics/songs') { json(200, listTexts()); return true; }
   if (method === 'POST' && path === '/api/lyrics/songs') {
     try {
-      json(201, await addManual(await readJson(req, 300000)));
+      json(201, await addManual(await readJson(req, 12_000_000))); // bytes: a whole personal journal (saved in parts)
     } catch (e) {
       if (!(e instanceof ManualError)) throw e;
+      json(e.status, { error: e.message });
+    }
+    return true;
+  }
+  if (method === 'GET' && path === '/api/lyrics/rhymes/find') {
+    const q = (url.searchParams.get('q') ?? '').trim();
+    if (!q || q.length > 300) { json(400, { error: 'Write a line (300 characters at most).' }); return true; }
+    try {
+      json(200, await findRhymes(q, Math.min(30, Math.max(1, Number(url.searchParams.get('n')) || 5))));
+    } catch (e) {
+      if (!(e instanceof RhymeError)) throw e;
+      json(e.status, { error: e.message });
+    }
+    return true;
+  }
+  if (method === 'GET' && path === '/api/lyrics/rhymes') {
+    const q = (url.searchParams.get('q') ?? '').trim();
+    if (!q || q.length > 200) { json(400, { error: 'Type a sound, a word or the end of a line (200 characters at most).' }); return true; }
+    try {
+      json(200, await searchRhymes(q, Math.min(200, Number(url.searchParams.get('limit')) || 80)));
+    } catch (e) {
+      if (!(e instanceof RhymeError)) throw e;
+      json(e.status, { error: e.message });
+    }
+    return true;
+  }
+  if (path.startsWith('/api/lyrics/analysis')) {
+    try {
+      if (method === 'GET' && path === '/api/lyrics/analysis') json(200, await analysisState());
+      else if (method === 'POST' && path === '/api/lyrics/analysis/run') json(202, startIndexing());
+      else if (method === 'POST' && path === '/api/lyrics/analysis/stop') json(200, stopIndexing());
+      else if (method === 'GET' && path === '/api/lyrics/analysis/stats') json(200, await artistStats());
+      else return false;
+    } catch (e) {
+      if (!(e instanceof RhymeError)) throw e;
+      json(e.status, { error: e.message });
+    }
+    return true;
+  }
+  const rhymeMatch = method === 'GET' && path.match(/^\/api\/lyrics\/songs\/([0-9a-f]{16})\/rhymes$/);
+  if (rhymeMatch) {
+    try {
+      json(200, await detectRhymes(rhymeMatch[1], { onlyIfAnalysed: url.searchParams.get('ifAnalysed') === '1' }));
+    } catch (e) {
+      if (!(e instanceof RhymeError)) throw e;
       json(e.status, { error: e.message });
     }
     return true;
