@@ -1,0 +1,2 @@
+{"date": "2026-12-04T15:44:25", "collection": "lyrics_bge-m3_4-8", "embed_model": "BAAI/bge-m3", "chunk_lines": [4, 8], "hit@5": 0.6, "hit@1": 0.4, "mrr@5": 0.467, "queries": 20, "seconds": 30.2}
+{"date": "2026-12-04T15:47:53", "collection": "lyrics_bge-m3_2-4", "embed_model": "BAAI/bge-m3", "chunk_lines": [2, 4], "hit@5": 0.5, "hit@1": 0.35, "mrr@5": 0.402, "queries": 20, "seconds": 29.2}
