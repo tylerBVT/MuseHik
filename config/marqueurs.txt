@@ -1,0 +1,5 @@
+# Lignes « meta » (pas des paroles) : expressions régulières Python, insensibles à la casse, testées sur la ligne entière.
+^\s*[\[\{\(].*(refrain|couplet|chorus|intro|outro|pont|bridge|hook|verse|interlude|x\s?\d|\d\s?x).*[\]\}\)]\s*:?\s*$
+^\s*(au\s+)?(refrain|couplet(\s*\d+)?|chorus|intro|outro|pont|bridge|hook|verse(\s*\d+)?|interlude)\s*:?\s*(\(?\s*x\s?\d+\s*\)?)?\s*$
+^\s*[\[\(]?\s*x\s?\d+\s*[\]\)]?\s*$
+^\s*[\[\{\(][^\]\}\)]*[\]\}\)]\s*:?\s*$

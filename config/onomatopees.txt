@@ -1,0 +1,27 @@
+# Jamais considérées comme des rimes (une par ligne)
+han
+skrt
+skrrt
+brr
+brrr
+pah
+pa
+rah
+ouh
+yah
+hey
+ho
+oh
+ah
+eh
+hein
+hum
+mmh
+pff
+woo
+wouh
+yo
+uh
+huh
+ay
+aye

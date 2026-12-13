@@ -1,0 +1,8 @@
+# Textes de référence (un id par ligne, # = commentaire). `rimes html --eval` les analyse tous.
+4373b9550b2e3f07  # IAM — Demain, c'est loin (multis denses, accent marseillais)
+323d1339e3960030  # MC Solaar — Nouveau western (jeux de mots, rimes riches)
+57266b7a041c89c9  # Oxmo Puccino — L'enfant seul (rythme lent : test des faux positifs)
+ba91d380a3fdcada  # Seth Gueko — Fils de Jack Mess (argot, noms propres)
+ad11486418950ddc  # Hugo TSR — Fenêtre sur rue (kickeur régulier)
+222390d40fbd2292  # Akhenaton — Musique de la jungle (texte sale : crash-test du nettoyage)
+c2ce86425a4178a8  # Hugo TSR — 2 Minutes Pour Conclure (tes premiers verdicts : rouge/rage, nudiste/instrus qui, 18ème bombe)
